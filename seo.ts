@@ -123,7 +123,9 @@ function productNode(productId: string): Record<string, unknown>[] {
 
 const STATIC_SEO: Record<string, Omit<SeoData, 'canonical' | 'image'> & { image?: string }> = {
   '/': {
-    title: 'Architekt & Meister – Handgefertigte Massivholzmöbel aus Dresden',
+    // 49 Zeichen: „aus Dresden“ wurde bei 64 Zeichen in den Ergebnissen abgeschnitten.
+    // „Handgefertigt“ steht in der Beschreibung.
+    title: 'Architekt & Meister – Massivholzmöbel aus Dresden',
     description:
       'Massivholzmöbel aus Dresden: Ein Architekt entwirft sie, ein Schreinermeister baut sie von Hand aus deutscher Fichte oder Eiche und fügt sie ohne Schrauben.',
     jsonLd: [businessNode, websiteNode],
