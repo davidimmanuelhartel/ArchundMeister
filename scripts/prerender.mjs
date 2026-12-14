@@ -122,6 +122,7 @@ const llms = `# Architekt & Meister
 
 ## Eckdaten
 
+- Name: Architekt & Meister, ausgeschrieben Architekt und Meister
 - Standort: Buchenstraße 20, 01097 Dresden, Deutschland
 - Team: Niclas Schlötke (Architekt, Entwurf) und Lukas Westphalen (Schreinermeister, Fertigung)
 - Kleinunternehmer nach § 19 UStG, wir weisen keine Umsatzsteuer aus

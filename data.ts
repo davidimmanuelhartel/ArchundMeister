@@ -20,7 +20,7 @@ export const PRODUCTS: Product[] = [
     price: 1699.00,
     tagline: 'Schlafende Architektur.',
     // Der erste Absatz steht auch in der Meta-Beschreibung und im Produkt-Schema (seo.ts)
-    description: 'Ein Massivholzbett, das wir erst nach Ihrer Bestellung in Dresden bauen.\n\nWir verwenden Fichte oder Eiche aus deutscher Forstwirtschaft, ölen das Holz und fügen die Teile mit Holzverbindungen, ohne Schrauben. Ein Schreiner kann das Bett deshalb später reparieren.',
+    description: 'Ein Massivholzbett aus deutscher Fichte oder Eiche, von Hand gebaut in Dresden.\n\nDrei Paar Doppelwangen tragen drei Längsholme, darauf liegen 21 hochkant stehende Latten. Kein Kopfteil. Wir fügen die Teile mit Holzverbindungen, ohne Metall. Das Holz stammt aus deutscher Forstwirtschaft und ist FSC-zertifiziert, die Oberfläche ist geölt.',
     material: 'Echtholz: deutsche Fichte, Eiche oder Eiche schwarz gebeizt, geölt.',
     // geschützte Leerzeichen (\u00a0): Zahl und Einheit bleiben zusammen, umgebrochen wird nur nach einem Komma
     dimensions: 'B:\u00a0140, 160 oder 180\u00a0cm, L:\u00a0200\u00a0cm, H:\u00a020\u00a0cm',
@@ -114,7 +114,7 @@ export const FAQ: FaqItem[] = [
   {
     question: 'Wer steckt hinter Architekt & Meister?',
     answer:
-      'Niclas Schlötke entwirft die Möbel als Architekt, Lukas Westphalen baut sie als Schreinermeister in Dresden. Daher kommt der Name Architekt & Meister.',
+      'Niclas Schlötke entwirft die Möbel als Architekt, Lukas Westphalen baut sie als Schreinermeister in Dresden. Daher der Name: Architekt und Meister.',
   },
 ];
 
