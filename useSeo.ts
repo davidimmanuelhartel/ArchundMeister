@@ -28,11 +28,35 @@ export function useSeo() {
     setMeta('meta[name="description"]', 'name', 'description', seo.description);
     setMeta('meta[property="og:title"]', 'property', 'og:title', seo.title);
     setMeta('meta[property="og:description"]', 'property', 'og:description', seo.description);
+    setMeta('meta[property="og:type"]', 'property', 'og:type', seo.ogType ?? 'website');
     setMeta('meta[property="og:url"]', 'property', 'og:url', seo.canonical);
     setMeta('meta[property="og:image"]', 'property', 'og:image', seo.image);
     setMeta('meta[name="twitter:title"]', 'name', 'twitter:title', seo.title);
     setMeta('meta[name="twitter:description"]', 'name', 'twitter:description', seo.description);
     setMeta('meta[name="twitter:image"]', 'name', 'twitter:image', seo.image);
+
+    // Die Preis-Tags gehoeren nur auf Produktseiten. Beim Wechsel auf eine andere
+    // Route muessen sie wieder verschwinden, sonst behaelt die Seite einen Preis,
+    // der nicht zu ihr gehoert.
+    const preisTags = ['product:price:amount', 'product:price:currency'] as const;
+    if (seo.productMeta) {
+      setMeta(
+        'meta[property="product:price:amount"]',
+        'property',
+        'product:price:amount',
+        seo.productMeta.price
+      );
+      setMeta(
+        'meta[property="product:price:currency"]',
+        'property',
+        'product:price:currency',
+        seo.productMeta.currency
+      );
+    } else {
+      preisTags.forEach((key) =>
+        document.head.querySelector(`meta[property="${key}"]`)?.remove()
+      );
+    }
 
     let canonical = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
     if (!canonical) {

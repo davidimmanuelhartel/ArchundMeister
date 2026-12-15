@@ -29,6 +29,10 @@ function buildHead(seo) {
     `<title>${escapeAttr(seo.title)}</title>`,
     `<meta name="description" content="${escapeAttr(seo.description)}" />`,
     `<link rel="canonical" href="${escapeAttr(seo.canonical)}" />`,
+    // og:type steht hier und nicht mehr statisch in index.html, damit jede Seite
+    // genau einen Wert traegt. Produktseiten brauchen 'product', sonst liest
+    // Pinterest den Rich Pin als gewoehnliche Seite und zeigt keinen Preis.
+    `<meta property="og:type" content="${escapeAttr(seo.ogType ?? 'website')}" />`,
     `<meta property="og:title" content="${escapeAttr(seo.title)}" />`,
     `<meta property="og:description" content="${escapeAttr(seo.description)}" />`,
     `<meta property="og:url" content="${escapeAttr(seo.canonical)}" />`,
@@ -37,6 +41,13 @@ function buildHead(seo) {
     `<meta name="twitter:description" content="${escapeAttr(seo.description)}" />`,
     `<meta name="twitter:image" content="${escapeAttr(seo.image)}" />`,
   ];
+
+  if (seo.productMeta) {
+    tags.push(
+      `<meta property="product:price:amount" content="${escapeAttr(seo.productMeta.price)}" />`,
+      `<meta property="product:price:currency" content="${escapeAttr(seo.productMeta.currency)}" />`
+    );
+  }
 
   if (seo.noindex) tags.push(`<meta name="robots" content="noindex, follow" />`);
 
