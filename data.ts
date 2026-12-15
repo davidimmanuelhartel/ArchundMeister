@@ -23,7 +23,7 @@ export const PRODUCTS: Product[] = [
     description: 'Ein Massivholzbett aus deutscher Fichte oder Eiche, von Hand gebaut in Dresden.\n\nDrei Paar Doppelwangen tragen drei Längsholme, darauf liegen 21 hochkant stehende Latten. Kein Kopfteil. Wir fügen die Teile mit Holzverbindungen, ohne Metall. Das Holz stammt aus deutscher Forstwirtschaft und ist FSC-zertifiziert. Die Fichte bleibt geschliffen und unbehandelt, die Eiche ölen wir.',
     material: 'Massivholz: Fichte geschliffen und unbehandelt, Eiche geölt, Eiche schwarz gebeizt.',
     // geschützte Leerzeichen (\u00a0): Zahl und Einheit bleiben zusammen, umgebrochen wird nur nach einem Komma
-    dimensions: 'B:\u00a0140, 160 oder 180\u00a0cm, L:\u00a0200\u00a0cm, H:\u00a020\u00a0cm',
+    dimensions: 'B:\u00a0140, 160 oder 180\u00a0cm, L:\u00a0200\u00a0cm, H:\u00a022,5\u00a0cm',
     sustainability: 'FSC-zertifiziertes Holz aus deutscher Forstwirtschaft.',
     features: ['Massivholz: Fichte, Eiche oder Eiche schwarz', 'Holzverbindungen ohne Schrauben', 'Von Hand gebaut in Dresden', 'FSC-zertifiziertes Holz'],
     care: 'Stauben Sie das Holz trocken ab. Bei Flecken wischen Sie mit einem leicht feuchten Tuch darüber und reiben die Stelle gleich trocken. Verwenden Sie keine Mikrofasertücher, Scheuermittel oder scharfen Reiniger. Unbehandelte Fichte nimmt Feuchtigkeit schnell auf: Wischen Sie verschüttete Flüssigkeit sofort weg. Stellen Sie das Bett nicht direkt an die Heizung oder in pralle Sonne, damit das Holz gleichmäßig arbeitet.',
@@ -99,7 +99,7 @@ export const FAQ: FaqItem[] = [
   {
     question: 'Welche Maße sind möglich?',
     answer:
-      'Das Bett gibt es in 140, 160 oder 180 cm Breite, jeweils 200 cm lang und 20 cm hoch. Andere Maße bauen wir als Sonderanfertigung nach Absprache.',
+      'Das Bett gibt es in 140, 160 oder 180 cm Breite, jeweils 200 cm lang und 22,5 cm hoch. Andere Maße bauen wir als Sonderanfertigung nach Absprache.',
   },
   {
     question: 'Gibt es ein Rückgaberecht?',
