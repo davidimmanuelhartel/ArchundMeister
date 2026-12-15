@@ -257,3 +257,101 @@ Für unsere Standardprodukte (aktuell: das Modell „Echtholz Bett") steht Ihnen
 Für Sonderanfertigungen nach Ihren individuellen Vorgaben ist ein Widerrufsrecht gemäß § 312g Abs. 2 Nr. 1 BGB gesetzlich ausgeschlossen; hierauf weisen wir Sie in diesem Fall vor Vertragsschluss gesondert hin. Bei Mängeln oder Transportschäden gelten in jedem Fall die gesetzlichen Gewährleistungsrechte. Eine kostenfreie Stornierung ist bei allen Bestellungen bis zum Beginn der Fertigung möglich (siehe AGB §6).`
   }
 };
+
+/**
+ * Textseiten, die Kaufentscheidungen beantworten statt zu verkaufen.
+ *
+ * Sie haengen bewusst NUR im Menue (User 15.12.2026: "nur ueber das Drop-down-Menue
+ * zu erreichen ... ansonsten hindert es bei der Conversion"). Weder Startseite noch
+ * Produktseite verlinken sie, damit der Weg zum Bett kurz bleibt. Gefunden werden
+ * sollen sie ueber die Suche: jede Seite beantwortet eine Frage, die Menschen vor
+ * dem Kauf eines Massivholzbetts tatsaechlich eingeben.
+ *
+ * Jede Zahl stammt aus 01_Produkte/Bett/PRODUKT.md. Nichts steht hier, was dort
+ * unter "Offene Punkte" gefuehrt wird: der Lattenabstand und die Matratzenfrage
+ * fehlen deshalb, ebenso ein Pflegeintervall fuer die geoelte Eiche.
+ *
+ * Aufbau wie LEGAL_TEXTS: Zeilen in **…** werden zu Zwischenueberschriften.
+ */
+export const WISSEN_TEXTS = {
+  holzverbindungen: {
+    title: 'Holzverbindungen statt Schrauben',
+    menu: 'Holzverbindungen',
+    lead: 'In unseren Möbeln steckt kein Metall. Die Teile halten sich gegenseitig, weil sie ineinandergreifen.',
+    seoTitle: 'Holzverbindungen statt Schrauben | Architekt & Meister',
+    seoDescription:
+      'Warum in unseren Massivholzmöbeln kein Metall steckt: Holz arbeitet, eine Schraube macht das nicht mit. Was das für Haltbarkeit und Reparatur bedeutet.',
+    content: `
+**Was eine Holzverbindung ist**
+Ein Zapfen am einen Teil, eine passende Öffnung am anderen. Beide sind so gearbeitet, dass sie sich verkeilen, wenn Last darauf kommt. Das Prinzip ist Jahrhunderte alt und trägt bis heute die Fachwerkhäuser in unserer Nachbarschaft.
+
+**Warum kein Metall**
+Holz arbeitet. Es nimmt Feuchtigkeit aus der Raumluft auf und gibt sie wieder ab, dabei ändert es sein Maß quer zur Faser. Eine Schraube macht diese Bewegung nicht mit. Über die Jahre weitet sich das Loch um sie herum, und die Verbindung bekommt Spiel. Eine Holzverbindung arbeitet dagegen mit dem Werkstoff, weil sie aus demselben besteht.
+
+**Was das für eine Reparatur bedeutet**
+Eine Holzverbindung lässt sich lösen. Ein Schreiner kann ein Teil herausnehmen, nacharbeiten und wieder einsetzen. Bei einem Beschlag, der in einer Spanplatte sitzt, geht das nicht mehr, sobald das Material um ihn herum ausgerissen ist.
+
+**Am Bett**
+Drei Paar Doppelwangen tragen drei Längsholme. Darauf liegen 21 Latten, hochkant gestellt, mit knapp acht Zentimetern Luft dazwischen. Kein Beschlag, keine Schraube. Am Bett gibt es deshalb auch nichts zum Nachziehen.`,
+  },
+  'bett-ohne-kopfteil': {
+    title: 'Warum das Bett kein Kopfteil hat',
+    menu: 'Bett ohne Kopfteil',
+    lead: 'Das Echtholz Bett endet auf 22,5 Zentimetern Höhe. Darüber kommt nichts mehr.',
+    seoTitle: 'Bett ohne Kopfteil: die Entwurfsentscheidung | Architekt & Meister',
+    seoDescription:
+      'Ein Bett ohne Kopfteil hält die Silhouette niedrig und lässt sich frei im Raum stellen. Was das bringt, was dabei fehlt, und die Maße des Echtholz Betts.',
+    content: `
+**Die Entwurfsentscheidung**
+Ein Kopfteil zieht eine senkrechte Fläche in den Raum und teilt ihn. Ohne Kopfteil bleibt die Silhouette niedrig, und die Wand dahinter bleibt sichtbar. Das Bett liegt im Raum, statt ihn zu unterbrechen. Bei niedrigen Altbaufenstern und in kleinen Zimmern fällt der Unterschied am stärksten auf.
+
+**Was Ihnen das praktisch bringt**
+Das Bett braucht keine Wand. Sie können es frei stellen, mittig, quer oder vor ein Fenster. Beim Streichen schieben Sie es zur Seite, ohne ein Kopfteil um die Ecke zu bugsieren. Und es passt in Zimmer, in denen eine Dachschräge oder eine Heizung der Rückwand im Weg ist.
+
+**Was Ihnen fehlen wird**
+Zum Lesen im Bett fehlt die Lehne. Wer abends aufrecht sitzt, braucht Kissen oder stellt das Bett doch an eine Wand. Das sollten Sie wissen, bevor Sie bestellen.
+
+**Die Maße**
+200 Zentimeter lang, 140, 160 oder 180 Zentimeter breit, 22,5 Zentimeter hoch. Die Höhe hängt nicht von der gewählten Breite ab.`,
+  },
+  'fichte-oder-eiche': {
+    title: 'Fichte oder Eiche',
+    menu: 'Fichte oder Eiche',
+    lead: 'Drei Hölzer stehen zur Wahl. Sie unterscheiden sich im Preis und darin, wie sie altern.',
+    seoTitle: 'Fichte oder Eiche: welches Holz für Ihr Bett | Architekt & Meister',
+    seoDescription:
+      'Fichte geschliffen und unbehandelt, Eiche geölt oder Eiche schwarz gebeizt. Wie sich die drei Hölzer im Gebrauch, in der Pflege und im Preis unterscheiden.',
+    content: `
+**Fichte, geschliffen und unbehandelt**
+Hell und weich. Wir schleifen sie und lassen sie dann in Ruhe, es kommt kein Öl und kein Lack darauf. Das Holz dunkelt mit den Jahren nach und bekommt Patina. Unbehandelte Fichte nimmt Feuchtigkeit schnell auf, deshalb gehört verschüttete Flüssigkeit sofort weggewischt. Wer Gebrauchsspuren als Teil des Möbels sieht, trifft mit Fichte die passende Wahl.
+
+**Eiche, geölt**
+Härter und schwerer, mit deutlich sichtbarer Maserung. Das Öl zieht ins Holz ein und lässt die Oberfläche offenporig, anders als ein Lack, der einen Film darüberlegt. Eiche verzeiht mehr als Fichte.
+
+**Eiche schwarz gebeizt**
+Dieselbe Eiche, dunkel gebeizt und anschließend geölt. Die Maserung bleibt sichtbar, der Ton wird fast schwarz. In hellen Räumen setzt das Bett damit eine klare Kante.
+
+**Herkunft und Preis**
+Fichte und Eiche stammen aus deutscher Forstwirtschaft und sind FSC-zertifiziert. Das Bett kostet ab 1.699 Euro in Fichte. Eiche und Eiche schwarz gebeizt kosten je 200 Euro mehr, die Versandkosten kommen hinzu.`,
+  },
+  'massivholz-aus-dresden': {
+    title: 'Massivholzmöbel aus Dresden',
+    menu: 'Werkstatt in Dresden',
+    lead: 'Architekt & Meister ist eine Werkstatt in Dresden. Hinter dem Namen stehen zwei Personen.',
+    seoTitle: 'Massivholzmöbel aus Dresden | Architekt & Meister',
+    seoDescription:
+      'Werkstatt in der Buchenstraße 20 in Dresden: Ein Architekt entwirft die Möbel, ein Schreinermeister baut sie. Auf Bestellung, in der Regel in 4 bis 6 Wochen.',
+    content: `
+**Wer die Möbel macht**
+Niclas Schlötke entwirft sie als Architekt. Lukas Westphalen baut sie als Schreinermeister. Daher der Name. Der Entwurf kommt vor der Fertigung, nicht umgekehrt, und das ist der Grund, warum die Möbel aussehen, wie sie aussehen.
+
+**Wo wir arbeiten**
+Das Atelier liegt in der Buchenstraße 20 in 01097 Dresden, in der Neustadt. Sie können vorbeikommen und das Holz anfassen, bevor Sie sich entscheiden. Wenn Ihnen das zu weit ist, beraten wir Sie digital.
+
+**Wie ein Möbel entsteht**
+Wir bauen nichts auf Vorrat. Wir beginnen mit dem Bau erst nach Ihrer Bestellung, in der Regel innerhalb von vier bis sechs Wochen ab Zahlungseingang. Danach geht Ihr Möbel in den Versand. Bis die Fertigung beginnt, können Sie kostenfrei stornieren.
+
+**Wohin wir liefern**
+Nach Deutschland, in die Europäische Union und in die Schweiz. Andere Maße und Sonderanfertigungen besprechen wir vorher mit Ihnen.`,
+  },
+} as const;

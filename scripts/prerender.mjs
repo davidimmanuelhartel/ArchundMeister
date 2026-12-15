@@ -17,7 +17,7 @@ const DIST = path.resolve('dist');
 const SSR_ENTRY = path.resolve('dist-ssr/entry-server.js');
 
 const template = fs.readFileSync(path.join(DIST, 'index.html'), 'utf-8');
-const { render, getSeo, INDEXABLE_ROUTES, NOINDEX_ROUTES, SITE_URL, PRODUCTS, FAQ } = await import(
+const { render, getSeo, INDEXABLE_ROUTES, NOINDEX_ROUTES, SITE_URL, PRODUCTS, FAQ, WISSEN_TEXTS } = await import(
   pathToFileURL(SSR_ENTRY).href
 );
 
@@ -162,6 +162,15 @@ ${buyable
     (p) =>
       `- [${p.name}](${SITE_URL}/product/${p.id}): ${p.tagline} ${p.woodOptions?.length ? 'ab ' : ''}${price(p)} zzgl. Versand. ${p.material} Maße: ${p.dimensions}${holzarten(p)}`
   )
+  .join('\n')}
+
+## Wissen
+
+Diese Seiten beantworten je eine Frage zum Kauf eines Massivholzbetts. Auf der
+Website stehen sie nur im Menue, damit der Weg zum Produkt kurz bleibt.
+
+${Object.entries(WISSEN_TEXTS)
+  .map(([slug, seite]) => `- [${seite.title}](${SITE_URL}/wissen/${slug}): ${seite.lead}`)
   .join('\n')}
 
 ## Seiten
