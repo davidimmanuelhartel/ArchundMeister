@@ -11,6 +11,18 @@ export interface SeoData {
   image: string;
   noindex?: boolean;
   jsonLd?: Record<string, unknown>[];
+  /**
+   * Wert fuer og:type. Produktseiten brauchen 'product', sonst liest Pinterest
+   * den Rich Pin als gewoehnliche Seite und zeigt keinen Preis. Alle anderen
+   * Routen bleiben 'website'.
+   */
+  ogType?: 'website' | 'product';
+  /**
+   * Preis fuer die Produkt-Tags von Open Graph. Nur gesetzt, wenn die Seite ein
+   * bestellbares Produkt zeigt. Verfuegbarkeit lassen wir bewusst weg: das Bett
+   * wird auf Bestellung gebaut, und 'instock' waere dafuer die falsche Aussage.
+   */
+  productMeta?: { price: string; currency: string };
 }
 
 // --- Reusable JSON-LD nodes ---
@@ -226,6 +238,11 @@ export function getSeo(pathname: string): SeoData {
         image: firstLocalImage ? `${SITE_URL}${firstLocalImage}` : DEFAULT_IMAGE,
         noindex: product.comingSoon,
         jsonLd: productNode(product.id),
+        ogType: 'product',
+        // Nur fuer bestellbare Produkte. 'Coming Soon' hat keinen gueltigen Preis.
+        productMeta: product.comingSoon
+          ? undefined
+          : { price: product.price.toFixed(2), currency: 'EUR' },
       };
     }
   }
