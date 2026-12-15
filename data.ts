@@ -20,12 +20,12 @@ export const PRODUCTS: Product[] = [
     price: 1699.00,
     tagline: 'Schlafende Architektur.',
     // Der erste Absatz steht auch in der Meta-Beschreibung und im Produkt-Schema (seo.ts)
-    description: 'Ein Massivholzbett aus deutscher Fichte oder Eiche, von Hand gebaut in Dresden.\n\nDrei Paar Doppelwangen tragen drei Längsholme, darauf liegen 21 hochkant stehende Latten. Kein Kopfteil. Wir fügen die Teile mit Holzverbindungen, ohne Metall. Das Holz stammt aus deutscher Forstwirtschaft und ist FSC-zertifiziert. Die Fichte bleibt geschliffen und unbehandelt, die Eiche ölen wir.',
+    description: 'Ein Massivholzbett aus deutscher Fichte oder Eiche, von Hand gebaut in Dresden.\n\nDrei Paar Doppelwangen tragen es, gefügt mit Holzverbindungen ohne Metall.',
     material: 'Massivholz: Fichte geschliffen und unbehandelt, Eiche geölt, Eiche schwarz gebeizt.',
     // geschützte Leerzeichen (\u00a0): Zahl und Einheit bleiben zusammen, umgebrochen wird nur nach einem Komma
     dimensions: 'B:\u00a0140, 160 oder 180\u00a0cm, L:\u00a0200\u00a0cm, H:\u00a022,5\u00a0cm',
     sustainability: 'FSC-zertifiziertes Holz aus deutscher Forstwirtschaft.',
-    features: ['Massivholz: Fichte, Eiche oder Eiche schwarz', 'Holzverbindungen ohne Schrauben', 'Von Hand gebaut in Dresden', 'FSC-zertifiziertes Holz'],
+    features: ['Massivholz: Fichte, Eiche oder Eiche schwarz', 'Holzverbindungen ohne Schrauben', '21 Latten hochkant auf drei Längsholmen', 'Ohne Kopfteil', 'Von Hand gebaut in Dresden', 'FSC-zertifiziertes Holz'],
     care: 'Stauben Sie das Holz trocken ab. Bei Flecken wischen Sie mit einem leicht feuchten Tuch darüber und reiben die Stelle gleich trocken. Verwenden Sie keine Mikrofasertücher, Scheuermittel oder scharfen Reiniger. Unbehandelte Fichte nimmt Feuchtigkeit schnell auf: Wischen Sie verschüttete Flüssigkeit sofort weg. Stellen Sie das Bett nicht direkt an die Heizung oder in pralle Sonne, damit das Holz gleichmäßig arbeitet.',
     woodOptions: BETT_HOLZARTEN,
     // vorausgewählt ist 180, in dieser Breite sind alle Produktbilder gerendert

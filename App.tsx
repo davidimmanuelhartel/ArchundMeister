@@ -370,12 +370,19 @@ const HeroVideo = () => {
   );
 };
 
-// Textabschnitt unter dem Hero. Traegt den ausgeschriebenen Markennamen und die
-// Eckdaten in zusammenhaengenden Saetzen, damit Suchmaschinen und Antwortmaschinen
-// etwas zum Zitieren haben. Satzbild wie der Kollektion-Abschnitt: Mono-Label als h2,
-// darunter die Schlagzeile in Display-Schrift.
+// Schlussabschnitt der Startseite, hinter den Produkten und vor dem Footer.
+// Traegt den ausgeschriebenen Markennamen und die Eckdaten in zusammenhaengenden
+// Saetzen, damit Suchmaschinen und Antwortmaschinen etwas zum Zitieren haben.
+// Er steht bewusst am Ende: wer bis hierher gelesen hat, kennt die Moebel und
+// fragt jetzt nach Herkunft und Bestellweg. Unter dem Hero stand er vor dieser
+// Frage und unterbrach den Weg Hero -> Konzept -> Produkte.
+// border-t: ProductList ist ebenfalls bg-am-offwhite. Ohne Kante gehen beide
+// Flaechen ineinander ueber und der Abschnitt liest sich als Teil der Produkte.
+// Die Kante ist dasselbe Mittel, mit dem die Produktseite ihre Bloecke trennt.
+// Satzbild wie der Kollektion-Abschnitt: Mono-Label als h2, darunter die
+// Schlagzeile in Display-Schrift.
 const Werkstatt = () => (
-  <section className="py-24 md:py-32 bg-am-offwhite">
+  <section className="py-24 md:py-32 bg-am-offwhite border-t border-gray-300">
     <div className="container mx-auto px-6 grid lg:grid-cols-12 gap-y-10 lg:gap-x-12">
       <div className="lg:col-span-6">
         <h2 className="font-mono text-sm uppercase tracking-widest mb-2">Die Werkstatt</h2>
@@ -742,8 +749,16 @@ const ProductDetail = () => {
 
                 <div className="md:col-span-8 max-md:order-2 space-y-24">
                     <div className="space-y-6">
+                        {/* Display-Schrift mit leading-tight traegt nur kurze Absaetze.
+                            Zahlen und Fakten stehen in Material, Masse und der Merkmalsliste
+                            daneben, in Fliesstext-Groesse. text-balance verteilt die zwei
+                            Zeilen gleichmaessig, statt ein einzelnes Wort haengen zu lassen.
+                            text-2xl auf dem Handy: bei 390px traegt die Spalte nur 342px, und
+                            30px Display ergaben 18 Zeichen je Zeile. 24px ergeben 26.
+                            Die 36px-Stufe steht auf lg, nicht md: bei 768px verengt das Raster
+                            die Spalte auf 8 von 12, und 36px brauchten dort vier Zeilen. */}
                         {product.description.split('\n\n').map((paragraph, idx) => (
-                            <p key={idx} className="font-display text-3xl md:text-4xl leading-tight font-medium text-gray-900">
+                            <p key={idx} className="font-display text-2xl sm:text-3xl lg:text-4xl leading-tight font-medium text-gray-900 text-balance">
                                 {paragraph}
                             </p>
                         ))}
@@ -1127,9 +1142,9 @@ export const AppContent = () => {
                     <Route path="/" element={
                         <PageTransition>
                             <Hero />
-                            <Werkstatt />
                             <HorizontalPhilosophy />
                             <ProductList />
+                            <Werkstatt />
                         </PageTransition>
                     } />
                     <Route path="/shop" element={<PageTransition><ProductList /></PageTransition>} />
