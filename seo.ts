@@ -1,4 +1,4 @@
-import { PRODUCTS, FAQ } from './data';
+import { PRODUCTS, FAQ, WISSEN_TEXTS } from './data';
 
 export const SITE_URL = 'https://architektundmeister.de';
 export const SITE_NAME = 'Architekt & Meister';
@@ -214,6 +214,7 @@ export const INDEXABLE_ROUTES: string[] = [
   '/agb',
   '/widerruf',
   '/versand',
+  ...Object.keys(WISSEN_TEXTS).map((slug) => `/wissen/${slug}`),
   ...PRODUCTS.filter((p) => !p.comingSoon).map((p) => `/product/${p.id}`),
 ];
 
@@ -243,6 +244,36 @@ export function getSeo(pathname: string): SeoData {
         productMeta: product.comingSoon
           ? undefined
           : { price: product.price.toFixed(2), currency: 'EUR' },
+      };
+    }
+  }
+
+  const wissenMatch = path.match(/^\/wissen\/([^/]+)$/);
+  if (wissenMatch) {
+    const slug = wissenMatch[1] as keyof typeof WISSEN_TEXTS;
+    const seite = WISSEN_TEXTS[slug];
+    if (seite) {
+      return {
+        title: seite.seoTitle,
+        description: seite.seoDescription,
+        canonical,
+        image: DEFAULT_IMAGE,
+        jsonLd: [
+          {
+            '@type': 'Article',
+            '@id': `${canonical}#article`,
+            headline: seite.title,
+            description: seite.seoDescription,
+            // Kein datePublished: ein erfundenes Datum waere eine falsche Angabe,
+            // und Google braucht es fuer eine Ratgeberseite nicht.
+            inLanguage: 'de-DE',
+            isPartOf: { '@id': `${SITE_URL}/#website` },
+            author: { '@id': `${SITE_URL}/#business` },
+            publisher: { '@id': `${SITE_URL}/#business` },
+            about: { '@id': `${SITE_URL}/#business` },
+            mainEntityOfPage: canonical,
+          },
+        ],
       };
     }
   }

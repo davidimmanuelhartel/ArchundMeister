@@ -2,7 +2,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { BrowserRouter, Routes, Route, useLocation, useNavigate } from 'react-router-dom';
 import { Menu, X, ArrowRight, ArrowUpRight, CheckCircle } from 'lucide-react';
-import { PRODUCTS, LEGAL_TEXTS, FAQ } from './data';
+import { PRODUCTS, LEGAL_TEXTS, WISSEN_TEXTS, FAQ } from './data';
 import { useSeo } from './useSeo';
 import { Picture, imageInfo } from './Picture';
 import { Product, OrderForm, WoodOption } from './types';
@@ -174,13 +174,33 @@ const FullscreenMenu = ({ isOpen, close }: { isOpen: boolean, close: () => void 
           transition={{ duration: 0.45, ease: [0.76, 0, 0.24, 1] }}
           className="fixed inset-0 bg-am-black text-white z-40 flex flex-col justify-center items-center"
         >
-            <div className="container mx-auto px-6 grid md:grid-cols-2 h-full pt-32 pb-12">
+            {/* overflow-y-auto, weil die Liste im Querformat (844 x 390) sonst aus dem Bild laeuft. */}
+            <div className="container mx-auto px-6 grid md:grid-cols-2 h-full pt-32 pb-12 overflow-y-auto">
                 <div className="flex flex-col justify-between order-2 md:order-1">
                     <div className="font-mono text-sm text-gray-400 space-y-1">
                         <p>Buchenstraße 20</p>
                         <p>01097 Dresden</p>
                         <p className="pt-4">architektundmeister@gmail.com</p>
                         <p className="mb-8">+49 151 22807682</p>
+
+                        {/*
+                          Textseiten. Sie stehen NUR hier (User 15.12.2026), nicht auf der
+                          Startseite und nicht auf der Produktseite, damit der Weg zum Bett
+                          kurz bleibt. Eigene Gruppe ueber den Rechtsseiten: gleiche Groesse,
+                          aber durch die Trennlinie als Inhalt statt als Kleingedrucktes lesbar.
+                        */}
+                        <div className="flex flex-col gap-2 pt-4 border-t border-gray-800 w-fit">
+                            {(Object.keys(WISSEN_TEXTS) as (keyof typeof WISSEN_TEXTS)[]).map((slug) => (
+                                <Link
+                                    key={slug}
+                                    to={`/wissen/${slug}`}
+                                    onClick={close}
+                                    className="hover:text-white transition-colors"
+                                >
+                                    {WISSEN_TEXTS[slug].menu}
+                                </Link>
+                            ))}
+                        </div>
 
                         {/* Secondary Navigation / Legal Links */}
                         <div className="flex flex-col gap-2 pt-4 border-t border-gray-800 w-fit">
@@ -1056,6 +1076,62 @@ const Confirmation = () => {
     );
   };
 
+/**
+ * Textseite. Bewusst NICHT LegalPage wiederverwendet: deren H1 steht fest auf
+ * text-6xl, was bei kurzen Titeln ("AGB") passt, bei "Holzverbindungen statt
+ * Schrauben" aber auf dem Handy ueberlaeuft. Hier stuft die Groesse mit der
+ * Breite, und der Satzspiegel ist auf Lesbarkeit begrenzt statt auf max-w-3xl:
+ * das Projekt hat kein @tailwindcss/typography, die prose-Klassen auf den
+ * Rechtsseiten wirken also nicht und begrenzen dort auch die Zeilenlaenge nicht.
+ */
+const WissenPage = ({ slug }: { slug: keyof typeof WISSEN_TEXTS }) => {
+    const data = WISSEN_TEXTS[slug];
+    return (
+      <div className="pt-32 pb-24 px-6 bg-white min-h-screen">
+        <div className="container mx-auto max-w-3xl">
+          <h1 className="font-display text-3xl sm:text-5xl lg:text-6xl font-bold leading-[1.05] uppercase text-balance break-words">
+            {data.title}
+          </h1>
+          <p className="font-mono text-base sm:text-lg text-gray-500 mt-6 max-w-[48ch] text-pretty">
+            {data.lead}
+          </p>
+
+          <div className="mt-12 pt-12 border-t border-gray-300 max-w-[58ch]">
+            {data.content.trim().split('\n').map((line, i) => {
+              const text = line.trim();
+              if (!text) return null;
+              if (text.startsWith('**')) {
+                return (
+                  <h2 key={i} className="font-display text-xl font-bold uppercase tracking-wider text-black mt-12 first:mt-0 mb-4">
+                    {text.replace(/\*\*/g, '')}
+                  </h2>
+                );
+              }
+              return (
+                <p key={i} className="text-lg leading-relaxed text-gray-600 mb-4">
+                  {text}
+                </p>
+              );
+            })}
+          </div>
+
+          {/* Rueckweg zum Produkt. Der User will keine Links ZU den Textseiten auf der
+              Startseite, aber von hier zum Bett zu fuehren hilft der Conversion. */}
+          <div className="mt-16 pt-8 border-t border-gray-300 max-w-[58ch]">
+            <Link
+              to="/product/bett-001"
+              className="group inline-flex items-center gap-3 font-display text-2xl sm:text-3xl font-bold uppercase hover:text-gray-600 transition-colors"
+            >
+              Zum Echtholz Bett
+              <ArrowRight size={24} className="transition-transform group-hover:translate-x-1" aria-hidden="true" />
+            </Link>
+            <p className="font-mono text-sm text-gray-500 mt-3">Ab 1.699 €, gefertigt auf Bestellung in Dresden.</p>
+          </div>
+        </div>
+      </div>
+    );
+}
+
 const LegalPage = ({ type }: { type: keyof typeof LEGAL_TEXTS }) => {
     const data = LEGAL_TEXTS[type];
     return (
@@ -1155,6 +1231,12 @@ export const AppContent = () => {
                     <Route path="/kontakt" element={<PageTransition><Consultation /></PageTransition>} />
                     
                     {/* Legal Routes */}
+                    {/* Textseiten. Nur ueber das Menue erreichbar, aber vollwertige Routen:
+                        vorgerendert, in der Sitemap und in llms.txt. */}
+                    <Route path="/wissen/holzverbindungen" element={<PageTransition><WissenPage slug="holzverbindungen" /></PageTransition>} />
+                    <Route path="/wissen/bett-ohne-kopfteil" element={<PageTransition><WissenPage slug="bett-ohne-kopfteil" /></PageTransition>} />
+                    <Route path="/wissen/fichte-oder-eiche" element={<PageTransition><WissenPage slug="fichte-oder-eiche" /></PageTransition>} />
+                    <Route path="/wissen/massivholz-aus-dresden" element={<PageTransition><WissenPage slug="massivholz-aus-dresden" /></PageTransition>} />
                     <Route path="/impressum" element={<PageTransition><LegalPage type="imprint" /></PageTransition>} />
                     <Route path="/agb" element={<PageTransition><LegalPage type="terms" /></PageTransition>} />
                     <Route path="/datenschutz" element={<PageTransition><LegalPage type="privacy" /></PageTransition>} />
