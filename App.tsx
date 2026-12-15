@@ -433,7 +433,10 @@ const ProductListItem: React.FC<{ product: Product, setCursorImage: (img: string
             onMouseLeave={() => !isComingSoon && setCursorImage(null)}
         >
             <div className="container mx-auto px-6 flex flex-col md:flex-row justify-between items-baseline relative z-10 pointer-events-none">
-                <div className="flex items-center gap-4">
+                {/* flex-wrap: Produktname und das Abzeichen brauchen zusammen 339px.
+                    Auf 360px breiten Geräten bietet der Container nur 312px, dann rutscht
+                    das Abzeichen in die nächste Zeile statt die Seite breiter zu machen. */}
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
                     <h3 className={`font-display text-4xl md:text-6xl font-bold uppercase pointer-events-auto ${isComingSoon ? '' : 'group-hover:translate-x-4 transition-transform duration-500'}`}>
                         {product.name}
                     </h3>
@@ -924,11 +927,18 @@ const Footer = () => {
                         LET'S TALK
                     </h2>
                     <div className="grid md:grid-cols-2 gap-12">
-                        <div>
+                        {/* min-w-0: ohne das bekommt die Rasterspalte die Mindestbreite ihres
+                            Inhalts. Die Mailadresse hat keine Trennstelle und ist bei text-2xl
+                            380px breit, der Container auf dem Handy nur 327px — die Spalte wuchs
+                            über den Bildschirm und die ganze Seite ließ sich seitlich schieben. */}
+                        <div className="min-w-0">
                             <p className="font-mono text-lg text-gray-400 max-w-md">
                                 Für ein Möbel nach Maß oder eine Beratung durch unseren Architekten schreiben Sie uns oder rufen Sie an.
                             </p>
-                            <a href="mailto:architektundmeister@gmail.com" className="inline-block mt-8 text-2xl font-display border-b border-white pb-1 hover:text-gray-400 hover:border-gray-400 transition-colors">
+                            {/* break-all lässt die Adresse notfalls umbrechen statt überzulaufen.
+                                break-words würde reichen, senkt aber die Mindestbreite eines
+                                inline-block nicht, deshalb break-all. */}
+                            <a href="mailto:architektundmeister@gmail.com" className="inline-block mt-8 text-xl sm:text-2xl font-display border-b border-white pb-1 break-all hover:text-gray-400 hover:border-gray-400 transition-colors">
                                 architektundmeister@gmail.com
                             </a>
                             <a href="tel:+4915122807682" className="block mt-2 text-xl font-display hover:text-gray-400 transition-colors">
