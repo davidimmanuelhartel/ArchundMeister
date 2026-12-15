@@ -112,15 +112,23 @@ const upcoming = PRODUCTS.filter((p) => p.comingSoon);
 const price = (p) => p.price.toLocaleString('de-DE', { style: 'currency', currency: 'EUR' });
 const holzarten = (p) =>
   p.woodOptions?.length
-    ? ` Holzarten: ${p.woodOptions.map((w) => (w.surcharge ? `${w.name} (+${w.surcharge} €)` : `${w.name} (Standard)`)).join(', ')}.`
+    ? ` Holzarten: ${p.woodOptions.map((w) => (w.surcharge ? `${w.name} (+${w.surcharge} €)` : `${w.name} (ohne Aufpreis)`)).join(', ')}.`
     : '';
 
+// Format nach llmstxt.org: H1, Blockquote, dann Fliesstext und Listen VOR der
+// ersten H2. H2-Abschnitte enthalten nur Linklisten, sonst meldet der
+// Lighthouse-Check "empty-section" und "item-without-link".
 const llms = `# Architekt & Meister
 
 > Massivholzmöbel aus Dresden. Ein Architekt entwirft sie, ein Schreinermeister baut sie.
 > Wir bauen jedes Stück erst nach der Bestellung und haben keine Lagerware.
 
-## Eckdaten
+Architekt & Meister, ausgeschrieben Architekt und Meister, ist eine Möbelmanufaktur in
+Dresden. Niclas Schlötke entwirft die Möbel als Architekt, Lukas Westphalen baut sie als
+Schreinermeister. Der Name kommt von dieser Aufteilung: Entwurf vom Architekten, Ausführung
+vom Meister.
+
+Eckdaten:
 
 - Standort: Buchenstraße 20, 01097 Dresden, Deutschland
 - Team: Niclas Schlötke (Architekt, Entwurf) und Lukas Westphalen (Schreinermeister, Fertigung)
@@ -128,11 +136,13 @@ const llms = `# Architekt & Meister
 - Kontakt: architektundmeister@gmail.com, +49 151 22807682
 - Fertigungszeit: ca. 4–6 Wochen nach Zahlungseingang
 - Lieferung: Deutschland, EU und Schweiz
-- Material: deutsche Fichte (Standard), Eiche oder Eiche schwarz gebeizt gegen Aufpreis, FSC-zertifiziert, geölt
+- Material: deutsche Fichte, Eiche oder Eiche schwarz gebeizt, FSC-zertifiziert. Fichte geschliffen und unbehandelt, Eiche geölt
 - Bauweise: klassische Holzverbindungen statt Metall
-- Widerruf: 14 Tage gesetzliches Widerrufsrecht für Standardprodukte; für Sonderanfertigungen
-  nach individuellen Kundenvorgaben ausgeschlossen (§ 312g Abs. 2 Nr. 1 BGB). Kostenfreie
-  Stornierung bei allen Bestellungen bis zum Beginn der Fertigung.
+- Widerruf: 14 Tage gesetzliches Widerrufsrecht für Standardprodukte; für Sonderanfertigungen nach individuellen Kundenvorgaben ausgeschlossen (§ 312g Abs. 2 Nr. 1 BGB). Kostenfreie Stornierung bei allen Bestellungen bis zum Beginn der Fertigung.
+${upcoming.length ? `\nIn Vorbereitung, noch nicht bestellbar: ${upcoming.map((p) => `${p.name} (geplant ab ${price(p)})`).join(', ')}.\n` : ''}
+Häufige Fragen:
+
+${FAQ.map((f) => `**${f.question}**\n${f.answer}`).join('\n\n')}
 
 ## Produkte
 
@@ -142,10 +152,6 @@ ${buyable
       `- [${p.name}](${SITE_URL}/product/${p.id}): ${p.tagline} ${p.woodOptions?.length ? 'ab ' : ''}${price(p)} zzgl. Versand. ${p.material} Maße: ${p.dimensions}${holzarten(p)}`
   )
   .join('\n')}
-${upcoming.length ? `\n### In Vorbereitung (noch nicht bestellbar)\n\n${upcoming.map((p) => `- ${p.name}: ${p.tagline} Geplant ab ${price(p)}.`).join('\n')}\n` : ''}
-## Haeufige Fragen
-
-${FAQ.map((f) => `### ${f.question}\n\n${f.answer}`).join('\n\n')}
 
 ## Seiten
 
@@ -153,11 +159,11 @@ ${FAQ.map((f) => `### ${f.question}\n\n${f.answer}`).join('\n\n')}
 - [Kollektion](${SITE_URL}/shop): alle Möbelstücke
 - [Beratung](${SITE_URL}/beratung): Sonderanfertigungen und individuelle Maße
 - [Kontakt](${SITE_URL}/kontakt): Atelier in Dresden
-- [AGB](${SITE_URL}/agb)
-- [Widerrufsbelehrung](${SITE_URL}/widerruf)
-- [Versand & Retouren](${SITE_URL}/versand)
-- [Datenschutz](${SITE_URL}/datenschutz)
-- [Impressum](${SITE_URL}/impressum)
+- [AGB](${SITE_URL}/agb): Vertragsbedingungen
+- [Widerrufsbelehrung](${SITE_URL}/widerruf): Widerrufsrecht und Formular
+- [Versand & Retouren](${SITE_URL}/versand): Lieferung und Rücksendung
+- [Datenschutz](${SITE_URL}/datenschutz): Datenverarbeitung
+- [Impressum](${SITE_URL}/impressum): Anbieterkennzeichnung
 `;
 
 fs.writeFileSync(path.join(DIST, 'llms.txt'), llms);

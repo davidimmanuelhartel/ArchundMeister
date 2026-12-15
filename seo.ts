@@ -19,6 +19,8 @@ const businessNode: Record<string, unknown> = {
   '@type': 'FurnitureStore',
   '@id': `${SITE_URL}/#business`,
   name: SITE_NAME,
+  // Suchanfragen nutzen das ausgeschriebene "und"; der Markenname selbst bleibt "&".
+  alternateName: ['Architekt und Meister', 'Architekt & Meister Dresden'],
   description:
     'Massivholzmöbel aus Dresden. Ein Architekt entwirft sie, ein Schreinermeister baut sie von Hand.',
   url: SITE_URL,
@@ -54,6 +56,7 @@ const websiteNode: Record<string, unknown> = {
   '@id': `${SITE_URL}/#website`,
   url: SITE_URL,
   name: SITE_NAME,
+  alternateName: 'Architekt und Meister',
   inLanguage: 'de-DE',
   publisher: { '@id': `${SITE_URL}/#business` },
 };
@@ -120,7 +123,9 @@ function productNode(productId: string): Record<string, unknown>[] {
 
 const STATIC_SEO: Record<string, Omit<SeoData, 'canonical' | 'image'> & { image?: string }> = {
   '/': {
-    title: 'Architekt & Meister – Handgefertigte Massivholzmöbel aus Dresden',
+    // 49 Zeichen: „aus Dresden“ wurde bei 64 Zeichen in den Ergebnissen abgeschnitten.
+    // „Handgefertigt“ steht in der Beschreibung.
+    title: 'Architekt & Meister – Massivholzmöbel aus Dresden',
     description:
       'Massivholzmöbel aus Dresden: Ein Architekt entwirft sie, ein Schreinermeister baut sie von Hand aus deutscher Fichte oder Eiche und fügt sie ohne Schrauben.',
     jsonLd: [businessNode, websiteNode],
@@ -214,8 +219,9 @@ export function getSeo(pathname: string): SeoData {
       const firstLocalImage = product.images.find((img) => img.startsWith('/'));
       return {
         title: `${product.name} – ${product.tagline} | Architekt & Meister`,
-        // Fertigungszeit, nicht Lieferzeit: versendet wird erst danach
-        description: `${product.description.split('\n')[0]} ${product.material} Fertigung in der Regel 4–6 Wochen ab Zahlungseingang.`,
+        // Fertigungszeit, nicht Lieferzeit: versendet wird erst danach.
+        // Ohne product.material: der erste Absatz nennt die Hölzer schon, zusammen waren es 194 Zeichen.
+        description: `${product.description.split('\n')[0]} Fertigung in der Regel 4–6 Wochen ab Zahlungseingang.`,
         canonical,
         image: firstLocalImage ? `${SITE_URL}${firstLocalImage}` : DEFAULT_IMAGE,
         noindex: product.comingSoon,

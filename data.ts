@@ -8,7 +8,7 @@ export const EICHE_AUFPREIS = 200;
 const bettBilder = (holz: string) => ['gemacht', 'gestell', 'detail'].map((motiv) => `/images/echtholzbett_${holz}_${motiv}.jpg`);
 
 const BETT_HOLZARTEN: WoodOption[] = [
-  { id: 'fichte', name: 'Fichte', note: 'Standard', surcharge: 0, swatch: '/images/holz_fichte.jpg', images: bettBilder('fichte') },
+  { id: 'fichte', name: 'Fichte', note: 'geschliffen, unbehandelt', surcharge: 0, swatch: '/images/holz_fichte.jpg', images: bettBilder('fichte') },
   { id: 'eiche', name: 'Eiche', note: 'geölt', surcharge: EICHE_AUFPREIS, swatch: '/images/holz_eiche.jpg', images: bettBilder('eiche') },
   { id: 'eiche-schwarz', name: 'Eiche schwarz', note: 'schwarz gebeizt', surcharge: EICHE_AUFPREIS, swatch: '/images/holz_eiche-schwarz.jpg', images: bettBilder('eiche-schwarz') },
 ];
@@ -20,13 +20,13 @@ export const PRODUCTS: Product[] = [
     price: 1699.00,
     tagline: 'Schlafende Architektur.',
     // Der erste Absatz steht auch in der Meta-Beschreibung und im Produkt-Schema (seo.ts)
-    description: 'Ein Massivholzbett, das wir erst nach Ihrer Bestellung in Dresden bauen.\n\nWir verwenden Fichte oder Eiche aus deutscher Forstwirtschaft, ölen das Holz und fügen die Teile mit Holzverbindungen, ohne Schrauben. Ein Schreiner kann das Bett deshalb später reparieren.',
-    material: 'Echtholz: deutsche Fichte, Eiche oder Eiche schwarz gebeizt, geölt.',
+    description: 'Ein Massivholzbett aus deutscher Fichte oder Eiche, von Hand gebaut in Dresden.\n\nDrei Paar Doppelwangen tragen drei Längsholme, darauf liegen 21 hochkant stehende Latten. Kein Kopfteil. Wir fügen die Teile mit Holzverbindungen, ohne Metall. Das Holz stammt aus deutscher Forstwirtschaft und ist FSC-zertifiziert. Die Fichte bleibt geschliffen und unbehandelt, die Eiche ölen wir.',
+    material: 'Massivholz: Fichte geschliffen und unbehandelt, Eiche geölt, Eiche schwarz gebeizt.',
     // geschützte Leerzeichen (\u00a0): Zahl und Einheit bleiben zusammen, umgebrochen wird nur nach einem Komma
     dimensions: 'B:\u00a0140, 160 oder 180\u00a0cm, L:\u00a0200\u00a0cm, H:\u00a020\u00a0cm',
     sustainability: 'FSC-zertifiziertes Holz aus deutscher Forstwirtschaft.',
     features: ['Massivholz: Fichte, Eiche oder Eiche schwarz', 'Holzverbindungen ohne Schrauben', 'Von Hand gebaut in Dresden', 'FSC-zertifiziertes Holz'],
-    care: 'Stauben Sie das Holz trocken ab. Bei Flecken wischen Sie mit einem leicht feuchten Tuch darüber und reiben die Stelle gleich trocken. Verwenden Sie keine Mikrofasertücher, Scheuermittel oder scharfen Reiniger. Je nach Beanspruchung reicht es, die Oberfläche etwa einmal im Jahr mit einem handelsüblichen Hartwachsöl nachzuölen; kleine Gebrauchsspuren behandeln Sie dabei mit. Stellen Sie das Bett nicht direkt an die Heizung oder in pralle Sonne, damit das Holz gleichmäßig arbeitet.',
+    care: 'Stauben Sie das Holz trocken ab. Bei Flecken wischen Sie mit einem leicht feuchten Tuch darüber und reiben die Stelle gleich trocken. Verwenden Sie keine Mikrofasertücher, Scheuermittel oder scharfen Reiniger. Unbehandelte Fichte nimmt Feuchtigkeit schnell auf: Wischen Sie verschüttete Flüssigkeit sofort weg. Stellen Sie das Bett nicht direkt an die Heizung oder in pralle Sonne, damit das Holz gleichmäßig arbeitet.',
     woodOptions: BETT_HOLZARTEN,
     // vorausgewählt ist 180, in dieser Breite sind alle Produktbilder gerendert
     widths: [140, 160, 180],
@@ -89,7 +89,7 @@ export const FAQ: FaqItem[] = [
   {
     question: 'Aus welchem Holz ist das Bett?',
     answer:
-      `Aus deutscher Fichte. Für ${EICHE_AUFPREIS} € Aufpreis bauen wir es aus Eiche, natur oder schwarz gebeizt. Das Holz stammt aus deutscher Forstwirtschaft und ist FSC-zertifiziert. Wir ölen die Oberfläche.`,
+      'Zur Wahl stehen Fichte, Eiche und Eiche schwarz gebeizt. Fichte und Eiche stammen aus deutscher Forstwirtschaft und sind FSC-zertifiziert. Die Fichte bleibt geschliffen und unbehandelt, die Eiche ölen wir. Was die Holzarten kosten, zeigt die Auswahl auf der Produktseite.',
   },
   {
     question: 'Verwenden Sie Schrauben oder Metallbeschläge?',
@@ -114,7 +114,7 @@ export const FAQ: FaqItem[] = [
   {
     question: 'Wer steckt hinter Architekt & Meister?',
     answer:
-      'Niclas Schlötke entwirft die Möbel als Architekt, Lukas Westphalen baut sie als Schreinermeister in Dresden. Daher kommt der Name Architekt & Meister.',
+      'Niclas Schlötke entwirft die Möbel als Architekt, Lukas Westphalen baut sie als Schreinermeister in Dresden. Daher der Name: Architekt und Meister.',
   },
 ];
 

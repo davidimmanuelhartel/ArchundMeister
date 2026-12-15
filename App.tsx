@@ -370,6 +370,41 @@ const HeroVideo = () => {
   );
 };
 
+// Textabschnitt unter dem Hero. Traegt den ausgeschriebenen Markennamen und die
+// Eckdaten in zusammenhaengenden Saetzen, damit Suchmaschinen und Antwortmaschinen
+// etwas zum Zitieren haben. Satzbild wie der Kollektion-Abschnitt: Mono-Label als h2,
+// darunter die Schlagzeile in Display-Schrift.
+const Werkstatt = () => (
+  <section className="py-24 md:py-32 bg-am-offwhite">
+    <div className="container mx-auto px-6 grid lg:grid-cols-12 gap-y-10 lg:gap-x-12">
+      <div className="lg:col-span-6">
+        <h2 className="font-mono text-sm uppercase tracking-widest mb-2">Die Werkstatt</h2>
+        <p className="font-display text-5xl md:text-7xl lg:text-6xl xl:text-7xl leading-[0.9] font-bold uppercase text-balance">
+          Auf Bestellung gebaut
+        </p>
+      </div>
+      <div className="lg:col-span-6 lg:col-start-7 space-y-6 font-sans font-normal text-base md:text-lg leading-relaxed text-pretty text-gray-600">
+        <p>
+          Architekt und Meister ist eine Möbelmanufaktur in Dresden. Lagerware haben wir nicht,
+          wir bauen erst nach Ihrem Auftrag.
+        </p>
+        <p>
+          Das Holz ist Fichte oder Eiche aus deutscher Forstwirtschaft, beide FSC-zertifiziert.
+          Die Teile fügen wir mit Holzverbindungen, ohne Metallbeschläge. Fichte bleibt
+          geschliffen und unbehandelt, Eiche ölen wir.
+        </p>
+        <p>
+          Im Moment können Sie das <Link to="/product/bett-001" className="underline underline-offset-4 decoration-gray-400 hover:decoration-am-black">Echtholz Bett</Link> bestellen,
+          ab 1.699 € in Fichte. Stuhl und Beistelltisch kommen noch. Brauchen Sie andere Maße
+          oder ein Möbel nach eigenem Entwurf, sprechen Sie mit uns: im{' '}
+          <Link to="/beratung" className="underline underline-offset-4 decoration-gray-400 hover:decoration-am-black">Atelier</Link> in der
+          Buchenstraße 20 oder digital.
+        </p>
+      </div>
+    </div>
+  </section>
+);
+
 const HorizontalPhilosophy = () => {
     const targetRef = useRef<HTMLDivElement>(null);
     const { scrollYProgress } = useScroll({ target: targetRef });
@@ -394,14 +429,14 @@ const HorizontalPhilosophy = () => {
             <div className="w-[85vw] md:w-[60vw] h-[70vh] flex flex-col justify-center">
                 <h3 className="font-display text-5xl md:text-7xl font-bold mb-8">ARCHITEKT</h3>
                 <p className="font-mono text-sm uppercase tracking-widest mb-4 border-b border-white/20 pb-2 w-fit">Entwurf</p>
-                <p className="font-mono text-lg md:text-xl leading-relaxed text-gray-400 max-w-md">Niclas Schlötke ist Architekt. Er entwirft unsere Möbel nach den Prinzipien seines Fachs: Proportion, Silhouette und Balance.</p>
+                <p className="font-mono text-lg md:text-xl leading-relaxed text-gray-400 max-w-md">Niclas ist Architekt. Er entwirft unsere Möbel nach den Prinzipien seines Fachs: Proportion, Silhouette und Balance.</p>
             </div>
 
             {/* Meister Card */}
             <div className="w-[85vw] md:w-[60vw] h-[70vh] flex flex-col justify-center">
                 <h3 className="font-display text-5xl md:text-7xl font-bold mb-8">MEISTER</h3>
                 <p className="font-mono text-sm uppercase tracking-widest mb-4 border-b border-white/20 pb-2 w-fit">Handwerk</p>
-                <p className="font-mono text-lg md:text-xl leading-relaxed text-gray-400 max-w-md">Lukas Westphalen ist Schreinermeister und hat zehn Jahre Erfahrung im Handwerk. Er baut die Möbel in Dresden von Hand und fügt sie mit Holzverbindungen.</p>
+                <p className="font-mono text-lg md:text-xl leading-relaxed text-gray-400 max-w-md">Lukas ist Schreinermeister und hat zehn Jahre Erfahrung im Handwerk. Er baut die Möbel in Dresden von Hand und fügt sie mit Holzverbindungen.</p>
             </div>
 
              {/* CTA Card */}
@@ -1092,6 +1127,7 @@ export const AppContent = () => {
                     <Route path="/" element={
                         <PageTransition>
                             <Hero />
+                            <Werkstatt />
                             <HorizontalPhilosophy />
                             <ProductList />
                         </PageTransition>
