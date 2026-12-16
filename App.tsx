@@ -6,7 +6,7 @@ import { PRODUCTS, LEGAL_TEXTS, WISSEN_TEXTS, FAQ } from './data';
 import { useSeo } from './useSeo';
 import { Picture, imageInfo } from './Picture';
 import { Product, OrderForm, WoodOption } from './types';
-import { motion, useScroll, useTransform, AnimatePresence, useSpring, useMotionValue } from 'framer-motion';
+import { motion, useScroll, useTransform, AnimatePresence, useSpring, useMotionValue, MotionConfig } from 'framer-motion';
 
 // --- Utilities ---
 
@@ -703,7 +703,13 @@ const ProductDetail = () => {
                         );
                     })}
                 </motion.div>
-                <div className="absolute inset-0 bg-black/20 hidden lg:block" />
+                {/* Schleier nur dort, wo ab lg Schrift auf dem Bild steht: unteres Drittel, von 70 %
+                    Schwarz am unteren Rand auf durchsichtig. Der flaechige Schleier ueber dem ganzen
+                    Bild war fuer die 18-px-Zeile zu schwach (2,2:1 statt 4,5:1) und hat gleichzeitig
+                    das Logo geschwaecht, das mit mix-blend-difference gezeichnet wird und bei mittlerem
+                    Grau verschwindet. Gemessen in allen drei Holzarten: H1 7,6-10,2, Zeile 5,5,
+                    Logo 7,1-7,4; die oberen zwei Drittel des Fotos bleiben unberuehrt. */}
+                <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/70 to-transparent hidden lg:block" />
             </div>
             <div className="px-6 pt-10 lg:absolute lg:bottom-12 lg:left-12 lg:p-0 lg:text-white">
                  <h1 className="font-display text-big font-bold leading-none mb-4 uppercase">{product.name}</h1>
@@ -1208,6 +1214,11 @@ export const AppContent = () => {
   }, [location.pathname]);
 
   return (
+    // reducedMotion="user": Framer Motion wertet damit prefers-reduced-motion selbst aus und laesst
+    // bei "Bewegung reduzieren" Bewegung und Groessenaenderung weg, waehrend Deckkraft und Farbe
+    // weiter ueberblenden. Ohne diese Zeile ignoriert Framer Motion die Einstellung vollstaendig
+    // (Standard ist "never"); die Regel in index.css greift nur fuer reine CSS-Uebergaenge.
+    <MotionConfig reducedMotion="user">
     <div className="bg-am-offwhite min-h-screen selection:bg-am-black selection:text-white">
         <Header toggleMenu={() => setIsMenuOpen(!isMenuOpen)} closeMenu={() => setIsMenuOpen(false)} isMenuOpen={isMenuOpen} />
         <FullscreenMenu isOpen={isMenuOpen} close={() => setIsMenuOpen(false)} />
@@ -1250,6 +1261,7 @@ export const AppContent = () => {
 
         <Footer />
     </div>
+    </MotionConfig>
   );
 };
 

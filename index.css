@@ -94,8 +94,10 @@ main {
   }
 }
 
-/* Respect OS-level reduced motion for plain CSS transitions/animations
-   (Framer Motion animations are handled separately via MotionConfig) */
+/* Respect OS-level reduced motion for plain CSS transitions/animations.
+   Framer Motion ignoriert diese Regel; dafuer steht <MotionConfig reducedMotion="user">
+   um AppContent in App.tsx. Bis 16.12.2026 behauptete dieser Kommentar das,
+   ohne dass es ein MotionConfig im Code gab. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
