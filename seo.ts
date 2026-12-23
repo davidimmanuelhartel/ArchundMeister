@@ -1,8 +1,8 @@
-import { PRODUCTS, FAQ } from './data';
+import { PRODUCTS, FAQ, WISSEN_TEXTS } from './data';
 
 export const SITE_URL = 'https://architektundmeister.de';
 export const SITE_NAME = 'Architekt & Meister';
-export const DEFAULT_IMAGE = `${SITE_URL}/images/echtholzbett_2.jpg`;
+export const DEFAULT_IMAGE = `${SITE_URL}/images/echtholzbett_fichte_gemacht.jpg`;
 
 export interface SeoData {
   title: string;
@@ -11,6 +11,18 @@ export interface SeoData {
   image: string;
   noindex?: boolean;
   jsonLd?: Record<string, unknown>[];
+  /**
+   * Wert fuer og:type. Produktseiten brauchen 'product', sonst liest Pinterest
+   * den Rich Pin als gewoehnliche Seite und zeigt keinen Preis. Alle anderen
+   * Routen bleiben 'website'.
+   */
+  ogType?: 'website' | 'product';
+  /**
+   * Preis fuer die Produkt-Tags von Open Graph. Nur gesetzt, wenn die Seite ein
+   * bestellbares Produkt zeigt. Verfuegbarkeit lassen wir bewusst weg: das Bett
+   * wird auf Bestellung gebaut, und 'instock' waere dafuer die falsche Aussage.
+   */
+  productMeta?: { price: string; currency: string };
 }
 
 // --- Reusable JSON-LD nodes ---
@@ -19,8 +31,10 @@ const businessNode: Record<string, unknown> = {
   '@type': 'FurnitureStore',
   '@id': `${SITE_URL}/#business`,
   name: SITE_NAME,
+  // Suchanfragen nutzen das ausgeschriebene "und"; der Markenname selbst bleibt "&".
+  alternateName: ['Architekt und Meister', 'Architekt & Meister Dresden'],
   description:
-    'Möbelmanufaktur aus Dresden. Handgefertigte Massivholzmöbel, entworfen von einem Architekten und gebaut von einem Schreiner.',
+    'Massivholzmöbel aus Dresden. Ein Architekt entwirft sie, ein Schreinermeister baut sie von Hand.',
   url: SITE_URL,
   email: 'architektundmeister@gmail.com',
   telephone: '+4915122807682',
@@ -36,7 +50,7 @@ const businessNode: Record<string, unknown> = {
   },
   founder: [
     { '@type': 'Person', name: 'Niclas Schlötke', jobTitle: 'Architekt' },
-    { '@type': 'Person', name: 'Lukas Westphalen', jobTitle: 'Schreiner' },
+    { '@type': 'Person', name: 'Lukas Westphalen', jobTitle: 'Schreinermeister' },
   ],
   areaServed: [
     { '@type': 'Country', name: 'Deutschland' },
@@ -54,6 +68,7 @@ const websiteNode: Record<string, unknown> = {
   '@id': `${SITE_URL}/#website`,
   url: SITE_URL,
   name: SITE_NAME,
+  alternateName: 'Architekt und Meister',
   inLanguage: 'de-DE',
   publisher: { '@id': `${SITE_URL}/#business` },
 };
@@ -120,15 +135,17 @@ function productNode(productId: string): Record<string, unknown>[] {
 
 const STATIC_SEO: Record<string, Omit<SeoData, 'canonical' | 'image'> & { image?: string }> = {
   '/': {
-    title: 'Architekt & Meister – Handgefertigte Massivholzmöbel aus Dresden',
+    // 49 Zeichen: „aus Dresden“ wurde bei 64 Zeichen in den Ergebnissen abgeschnitten.
+    // „Handgefertigt“ steht in der Beschreibung.
+    title: 'Architekt & Meister – Massivholzmöbel aus Dresden',
     description:
-      'Massivholzmöbel aus Dresden, entworfen von einem Architekten und gebaut von einem Schreiner. Handgefertigt aus deutscher Fichte oder Eiche, mit klassischen Holzverbindungen statt Metall.',
+      'Massivholzmöbel aus Dresden: Ein Architekt entwirft sie, ein Schreinermeister baut sie von Hand aus deutscher Fichte oder Eiche und fügt sie ohne Schrauben.',
     jsonLd: [businessNode, websiteNode],
   },
   '/shop': {
     title: 'Kollektion – Massivholzmöbel auf Bestellung | Architekt & Meister',
     description:
-      'Unsere Kollektion handgefertigter Massivholzmöbel: Echtholz-Bett aus deutscher Fichte oder Eiche, gefertigt in Dresden. Jedes Stück entsteht auf Bestellung.',
+      'Massivholzmöbel von Architekt & Meister: das Echtholz Bett aus deutscher Fichte oder Eiche. Wir bauen jedes Stück erst nach der Bestellung in Dresden.',
     jsonLd: [
       {
         '@type': 'CollectionPage',
@@ -181,7 +198,7 @@ const STATIC_SEO: Record<string, Omit<SeoData, 'canonical' | 'image'> & { image?
   },
   '/confirmation': {
     title: 'Bestellbestätigung | Architekt & Meister',
-    description: 'Ihre Bestellung bei Architekt & Meister wurde übermittelt.',
+    description: 'Wir haben Ihre Bestellung erhalten.',
     noindex: true,
   },
 };
@@ -197,6 +214,7 @@ export const INDEXABLE_ROUTES: string[] = [
   '/agb',
   '/widerruf',
   '/versand',
+  ...Object.keys(WISSEN_TEXTS).map((slug) => `/wissen/${slug}`),
   ...PRODUCTS.filter((p) => !p.comingSoon).map((p) => `/product/${p.id}`),
 ];
 
@@ -214,11 +232,48 @@ export function getSeo(pathname: string): SeoData {
       const firstLocalImage = product.images.find((img) => img.startsWith('/'));
       return {
         title: `${product.name} – ${product.tagline} | Architekt & Meister`,
-        description: `${product.description.split('\n')[0]} ${product.material} Handgefertigt in Dresden, Lieferzeit ca. 4–6 Wochen.`,
+        // Fertigungszeit, nicht Lieferzeit: versendet wird erst danach.
+        // Ohne product.material: der erste Absatz nennt die Hölzer schon, zusammen waren es 194 Zeichen.
+        description: `${product.description.split('\n')[0]} Fertigung in der Regel 4–6 Wochen ab Zahlungseingang.`,
         canonical,
         image: firstLocalImage ? `${SITE_URL}${firstLocalImage}` : DEFAULT_IMAGE,
         noindex: product.comingSoon,
         jsonLd: productNode(product.id),
+        ogType: 'product',
+        // Nur fuer bestellbare Produkte. 'Coming Soon' hat keinen gueltigen Preis.
+        productMeta: product.comingSoon
+          ? undefined
+          : { price: product.price.toFixed(2), currency: 'EUR' },
+      };
+    }
+  }
+
+  const wissenMatch = path.match(/^\/wissen\/([^/]+)$/);
+  if (wissenMatch) {
+    const slug = wissenMatch[1] as keyof typeof WISSEN_TEXTS;
+    const seite = WISSEN_TEXTS[slug];
+    if (seite) {
+      return {
+        title: seite.seoTitle,
+        description: seite.seoDescription,
+        canonical,
+        image: DEFAULT_IMAGE,
+        jsonLd: [
+          {
+            '@type': 'Article',
+            '@id': `${canonical}#article`,
+            headline: seite.title,
+            description: seite.seoDescription,
+            // Kein datePublished: ein erfundenes Datum waere eine falsche Angabe,
+            // und Google braucht es fuer eine Ratgeberseite nicht.
+            inLanguage: 'de-DE',
+            isPartOf: { '@id': `${SITE_URL}/#website` },
+            author: { '@id': `${SITE_URL}/#business` },
+            publisher: { '@id': `${SITE_URL}/#business` },
+            about: { '@id': `${SITE_URL}/#business` },
+            mainEntityOfPage: canonical,
+          },
+        ],
       };
     }
   }
@@ -237,7 +292,7 @@ export function getSeo(pathname: string): SeoData {
 
   return {
     title: `Seite nicht gefunden | ${SITE_NAME}`,
-    description: 'Die aufgerufene Seite existiert nicht.',
+    description: 'Unter dieser Adresse gibt es keine Seite.',
     canonical,
     image: DEFAULT_IMAGE,
     noindex: true,

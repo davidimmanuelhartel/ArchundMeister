@@ -2,15 +2,53 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { BrowserRouter, Routes, Route, useLocation, useNavigate } from 'react-router-dom';
 import { Menu, X, ArrowRight, ArrowUpRight, CheckCircle } from 'lucide-react';
-import { PRODUCTS, LEGAL_TEXTS, FAQ } from './data';
+import { PRODUCTS, LEGAL_TEXTS, WISSEN_TEXTS, FAQ } from './data';
 import { useSeo } from './useSeo';
 import { Picture, imageInfo } from './Picture';
-import { Product, OrderForm } from './types';
-import { motion, useScroll, useTransform, AnimatePresence, useSpring, useMotionValue } from 'framer-motion';
+import { Product, OrderForm, WoodOption } from './types';
+import { motion, useScroll, useTransform, AnimatePresence, useSpring, useMotionValue, MotionConfig } from 'framer-motion';
 
 // --- Utilities ---
 
 const transition = { duration: 0.8, ease: [0.6, -0.05, 0.01, 0.99] };
+
+const formatPreis = (value: number, ohneCent = false) =>
+  value.toLocaleString('de-DE', { style: 'currency', currency: 'EUR', ...(ohneCent ? { maximumFractionDigits: 0 } : {}) });
+
+/** Gewählte Holzart oder die erste (Standard); null bei Produkten ohne Holzauswahl. */
+const holzart = (product: Product, id: string | null | undefined): WoodOption | null =>
+  product.woodOptions?.find((w) => w.id === id) ?? product.woodOptions?.[0] ?? null;
+
+/** Gewählte Breite in cm oder die Vorauswahl (die größte); null bei Produkten ohne Breitenauswahl. */
+const breiteVon = (product: Product, wert: string | number | null | undefined): number | null => {
+  const zahl = Number(wert);
+  return product.widths?.includes(zahl) ? zahl : product.widths?.at(-1) ?? null;
+};
+
+/** Suchparameter für Holz und Breite, nur was von der Vorauswahl abweicht (z. B. "?holz=eiche&breite=160"). */
+const auswahlSuche = (product: Product, holzId: string | null | undefined, breite: number | null) => {
+  const parameter = new URLSearchParams();
+  if (holzId && holzId !== product.woodOptions?.[0]?.id) parameter.set('holz', holzId);
+  if (breite && breite !== product.widths?.at(-1)) parameter.set('breite', String(breite));
+  const text = parameter.toString();
+  return text ? `?${text}` : '';
+};
+
+const BILD_MOTIV: Record<string, string> = {
+  gemacht: 'gemacht, mit Leinenbettwäsche',
+  gestell: 'Gestell ohne Matratze',
+  detail: 'Detail der Lattenenden und Doppelwangen',
+};
+
+const bildAlt = (product: Product, img: string, idx: number) => {
+  const holz = product.woodOptions?.find((w) => w.images.includes(img));
+  const motiv = Object.keys(BILD_MOTIV).find((m) => img.includes(`_${m}.`));
+  if (holz && motiv) return `${product.name} in ${holz.name} – ${BILD_MOTIV[motiv]}`;
+  if (img.includes('drawing')) return `${product.name} – Konstruktionszeichnung`;
+  return idx === 0
+    ? `${product.name} – Gesamtansicht des handgefertigten Massivholzbetts`
+    : `${product.name} – Detail- und Konstruktionsansicht ${idx}`;
+};
 
 // --- Custom Components ---
 
@@ -104,7 +142,9 @@ const Header = ({ toggleMenu, closeMenu, isMenuOpen }: { toggleMenu: () => void,
           <span className="hidden md:block text-sm font-mono uppercase tracking-widest group-hover:tracking-[0.2em] group-hover:text-gray-300 transition-all duration-300">
             {isMenuOpen ? 'Close' : 'Menu'}
           </span>
-          <div className="relative w-11 h-11 flex items-center justify-center">
+          {/* 44px-Tippfläche um das 24px-Icon; die Striche enden 13px vor ihrem Rand. Um diese 13px nach rechts
+              gerückt, enden sie auf dem Seitenrand – bündig mit Hero-Video und Inhalt. */}
+          <div className="relative w-11 h-11 -mr-[13px] flex items-center justify-center">
               <AnimatePresence mode='wait'>
                   {isMenuOpen ? (
                       <motion.div key="close" initial={{ rotate: -90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: 90, opacity: 0 }}>
@@ -134,13 +174,33 @@ const FullscreenMenu = ({ isOpen, close }: { isOpen: boolean, close: () => void 
           transition={{ duration: 0.45, ease: [0.76, 0, 0.24, 1] }}
           className="fixed inset-0 bg-am-black text-white z-40 flex flex-col justify-center items-center"
         >
-            <div className="container mx-auto px-6 grid md:grid-cols-2 h-full pt-32 pb-12">
+            {/* overflow-y-auto, weil die Liste im Querformat (844 x 390) sonst aus dem Bild laeuft. */}
+            <div className="container mx-auto px-6 grid md:grid-cols-2 h-full pt-32 pb-12 overflow-y-auto">
                 <div className="flex flex-col justify-between order-2 md:order-1">
                     <div className="font-mono text-sm text-gray-400 space-y-1">
                         <p>Buchenstraße 20</p>
                         <p>01097 Dresden</p>
                         <p className="pt-4">architektundmeister@gmail.com</p>
                         <p className="mb-8">+49 151 22807682</p>
+
+                        {/*
+                          Textseiten. Sie stehen NUR hier (User 15.12.2026), nicht auf der
+                          Startseite und nicht auf der Produktseite, damit der Weg zum Bett
+                          kurz bleibt. Eigene Gruppe ueber den Rechtsseiten: gleiche Groesse,
+                          aber durch die Trennlinie als Inhalt statt als Kleingedrucktes lesbar.
+                        */}
+                        <div className="flex flex-col gap-2 pt-4 border-t border-gray-800 w-fit">
+                            {(Object.keys(WISSEN_TEXTS) as (keyof typeof WISSEN_TEXTS)[]).map((slug) => (
+                                <Link
+                                    key={slug}
+                                    to={`/wissen/${slug}`}
+                                    onClick={close}
+                                    className="hover:text-white transition-colors"
+                                >
+                                    {WISSEN_TEXTS[slug].menu}
+                                </Link>
+                            ))}
+                        </div>
 
                         {/* Secondary Navigation / Legal Links */}
                         <div className="flex flex-col gap-2 pt-4 border-t border-gray-800 w-fit">
@@ -188,8 +248,20 @@ const FullscreenMenu = ({ isOpen, close }: { isOpen: boolean, close: () => void 
 
 const Hero = () => {
   const { scrollY } = useScroll();
-  const y = useTransform(scrollY, [0, 1000], [0, 300]);
-  const opacity = useTransform(scrollY, [0, 500], [1, 0]);
+  const y = useTransform(scrollY, [0, 600], [0, 120]);
+  const opacity = useTransform(scrollY, [0, 600], [1, 0]);
+  // Parallaxe nur im zweispaltigen Layout (ab lg) und ohne "Bewegung reduzieren": darunter steht das
+  // Video zwischen Überschrift und Text und würde beim Scrollen über den Text gleiten.
+  // Erst nach dem Mount gesetzt, damit das vorgerenderte HTML beim Hydrieren passt.
+  const [parallax, setParallax] = useState(false);
+
+  useEffect(() => {
+    const query = window.matchMedia('(min-width: 1024px) and (prefers-reduced-motion: no-preference)');
+    const update = () => setParallax(query.matches);
+    update();
+    query.addEventListener('change', update);
+    return () => query.removeEventListener('change', update);
+  }, []);
 
   const containerVariants = {
     hidden: { opacity: 1 },
@@ -214,13 +286,16 @@ const Hero = () => {
   const headline = words.join(' ');
 
   return (
-    <section className="relative min-h-screen flex items-center px-6 pt-20 overflow-hidden bg-am-offwhite">
-      <div className="container mx-auto grid md:grid-cols-12 gap-8 items-center relative z-10">
-        <div className="md:col-span-9">
+    <section className="relative min-h-[100svh] flex items-center px-6 pt-28 pb-16 lg:pb-12 overflow-hidden bg-am-offwhite">
+      {/* Handy und Tablet hochkant: Überschrift, Video, Text untereinander. Ab lg zwei Spalten im Raster der
+          Kopfzeile (gleicher Rand wie Logo und Menü): links oben die Überschrift, links unten der Text, rechts das
+          Video. Maße und Schriftgröße stehen in index.css (.hero-raster). */}
+      <div className="hero-raster w-full grid grid-cols-1 gap-y-10 lg:grid-cols-[5fr_7fr] lg:grid-rows-[auto_1fr_auto] lg:gap-x-12 lg:gap-y-0">
+        <div className="lg:row-start-1">
             {/* The headline is split into per-word elements for the reveal animation, which
                 strips the spaces between words from the DOM. The sr-only copy keeps the
                 full, correctly spaced sentence available to screen readers and crawlers. */}
-            <h1 className="font-display text-huge font-bold leading-[0.95] tracking-tighter uppercase">
+            <h1 className="hero-titel font-display text-huge font-bold leading-[0.95] tracking-tighter uppercase">
                 <span className="sr-only">{headline}</span>
                 <motion.span
                     aria-hidden="true"
@@ -241,51 +316,121 @@ const Hero = () => {
                     ))}
                 </motion.span>
             </h1>
-            
+        </div>
+
+        <motion.div
+            style={parallax ? { y, opacity } : undefined}
+            className="lg:col-start-2 lg:row-start-1 lg:row-span-3 lg:self-start"
+        >
+            <div className="hero-video relative aspect-[3/2] w-full overflow-hidden bg-am-gray">
+                <HeroVideo />
+            </div>
+        </motion.div>
+
+        <div className="hero-text lg:row-start-3 lg:self-end">
             <motion.p
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 1.2, duration: 0.8 }}
-                className="mt-12 md:mt-20 font-sans font-normal text-base max-w-md leading-relaxed text-gray-600"
+                className="font-sans font-normal text-base max-w-md leading-relaxed text-pretty text-gray-600"
             >
-                Keine Produktion ohne Entwurf. Kein Entwurf ohne Handwerk.
-                Jedes Stück entsteht in der Begegnung von Architekturdenken und meisterlicher Schreinerkunst.
+                Niclas Schlötke entwirft unsere Möbel als Architekt. Lukas Westphalen baut sie als Schreinermeister
+                in Dresden aus Massivholz.
             </motion.p>
 
             <motion.p
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 1.5, duration: 0.8 }}
-                className="mt-4 font-sans font-normal text-sm max-w-md leading-relaxed text-gray-500"
+                className="hero-text-ende mt-4 font-sans font-normal text-sm max-w-md leading-relaxed text-pretty text-gray-500"
             >
-                Wir liefern nach Deutschland, in die EU und in die Schweiz, gewähren 14 Tage Rückgaberecht und fertigen jedes Stück in Dresden.
+                Wir bauen erst nach Ihrer Bestellung und liefern nach Deutschland, in die EU und in die Schweiz.
+                Bis zum Beginn der Fertigung können Sie kostenfrei stornieren.
             </motion.p>
         </div>
       </div>
-
-      <motion.div
-        style={{ y, opacity }}
-        className="absolute top-1/2 right-0 md:right-[5%] w-[60vw] md:w-[30vw] aspect-[3/4] z-0 -translate-y-1/2 pointer-events-none"
-      >
-          <picture>
-            <source srcSet={imageInfo('/images/echtholzbett_2.jpg')?.webp} type="image/webp" />
-            <motion.img
-              initial={{ scale: 1.5, filter: "blur(10px)" }}
-              animate={{ scale: 1, filter: "blur(0px)" }}
-              transition={{ duration: 1.5, ease: "circOut" }}
-              src="/images/echtholzbett_2.jpg"
-              alt="Handgefertigtes Echtholz-Bett aus deutscher Fichte, gefertigt in Dresden"
-              width={imageInfo('/images/echtholzbett_2.jpg')?.width}
-              height={imageInfo('/images/echtholzbett_2.jpg')?.height}
-              fetchPriority="high"
-              decoding="async"
-              className="w-full h-full object-cover opacity-90"
-            />
-          </picture>
-      </motion.div>
     </section>
   );
 };
+
+// Loop des Echtholz-Betts (Fichte, Vorhang, Eiche, Eiche schwarz) im 3:2-Ausschnitt, Bett vollständig im Bild.
+// Startet erst nach dem Hydrieren per Skript: React schreibt das muted-Attribut nicht ins
+// vorgerenderte HTML, ohne muted blockieren Browser das automatische Abspielen.
+// Bei "Bewegung reduzieren" bleibt das Posterbild stehen.
+// Ab 768 px (Tablet, Desktop) ist das Video 700 px und breiter: dort 1620 × 1080 (volle Auflösung der
+// Quellclips, scharf auf Retina-Displays), auf dem Handy hochkant reicht 1200 × 800.
+const HeroVideo = () => {
+  const ref = useRef<HTMLVideoElement>(null);
+
+  useEffect(() => {
+    const video = ref.current;
+    if (!video) return;
+    video.muted = true;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    video.play().catch(() => {});
+  }, []);
+
+  return (
+    <motion.video
+      ref={ref}
+      initial={{ scale: 1.5, filter: "blur(10px)" }}
+      animate={{ scale: 1, filter: "blur(0px)" }}
+      transition={{ duration: 1.5, ease: "circOut" }}
+      poster="/images/echtholzbett_loop_poster.jpg"
+      muted
+      loop
+      playsInline
+      preload="auto"
+      aria-hidden="true"
+      className="absolute inset-0 w-full h-full object-cover pointer-events-none"
+    >
+      <source src="/videos/echtholzbett_loop_1620.mp4" type="video/mp4" media="(min-width: 768px)" />
+      <source src="/videos/echtholzbett_loop.mp4" type="video/mp4" />
+    </motion.video>
+  );
+};
+
+// Schlussabschnitt der Startseite, hinter den Produkten und vor dem Footer.
+// Traegt den ausgeschriebenen Markennamen und die Eckdaten in zusammenhaengenden
+// Saetzen, damit Suchmaschinen und Antwortmaschinen etwas zum Zitieren haben.
+// Er steht bewusst am Ende: wer bis hierher gelesen hat, kennt die Moebel und
+// fragt jetzt nach Herkunft und Bestellweg. Unter dem Hero stand er vor dieser
+// Frage und unterbrach den Weg Hero -> Konzept -> Produkte.
+// border-t: ProductList ist ebenfalls bg-am-offwhite. Ohne Kante gehen beide
+// Flaechen ineinander ueber und der Abschnitt liest sich als Teil der Produkte.
+// Die Kante ist dasselbe Mittel, mit dem die Produktseite ihre Bloecke trennt.
+// Satzbild wie der Kollektion-Abschnitt: Mono-Label als h2, darunter die
+// Schlagzeile in Display-Schrift.
+const Werkstatt = () => (
+  <section className="py-24 md:py-32 bg-am-offwhite border-t border-gray-300">
+    <div className="container mx-auto px-6 grid lg:grid-cols-12 gap-y-10 lg:gap-x-12">
+      <div className="lg:col-span-6">
+        <h2 className="font-mono text-sm uppercase tracking-widest mb-2">Die Werkstatt</h2>
+        <p className="font-display text-5xl md:text-7xl lg:text-6xl xl:text-7xl leading-[0.9] font-bold uppercase text-balance">
+          Auf Bestellung gebaut
+        </p>
+      </div>
+      <div className="lg:col-span-6 lg:col-start-7 space-y-6 font-sans font-normal text-base md:text-lg leading-relaxed text-pretty text-gray-600">
+        <p>
+          Architekt und Meister ist eine Möbelmanufaktur in Dresden. Lagerware haben wir nicht,
+          wir bauen erst nach Ihrem Auftrag.
+        </p>
+        <p>
+          Das Holz ist Fichte oder Eiche aus deutscher Forstwirtschaft, beide FSC-zertifiziert.
+          Die Teile fügen wir mit Holzverbindungen, ohne Metallbeschläge. Fichte bleibt
+          geschliffen und unbehandelt, Eiche ölen wir.
+        </p>
+        <p>
+          Im Moment können Sie das <Link to="/product/bett-001" className="underline underline-offset-4 decoration-gray-400 hover:decoration-am-black">Echtholz Bett</Link> bestellen,
+          ab 1.699 € in Fichte. Stuhl und Beistelltisch kommen noch. Brauchen Sie andere Maße
+          oder ein Möbel nach eigenem Entwurf, sprechen Sie mit uns: im{' '}
+          <Link to="/beratung" className="underline underline-offset-4 decoration-gray-400 hover:decoration-am-black">Atelier</Link> in der
+          Buchenstraße 20 oder digital.
+        </p>
+      </div>
+    </div>
+  </section>
+);
 
 const HorizontalPhilosophy = () => {
     const targetRef = useRef<HTMLDivElement>(null);
@@ -301,8 +446,8 @@ const HorizontalPhilosophy = () => {
             <div className="w-[85vw] md:w-[40vw] flex flex-col justify-center">
                 <h2 className="font-display text-big font-bold leading-none mb-8">DAS<br/>KONZEPT</h2>
                 <p className="font-mono text-lg md:text-xl leading-relaxed text-gray-400 max-w-md">
-                    In einer Welt der Massenproduktion kehren wir zurück zum Ursprung.
-                    Die Synthese zweier Disziplinen.
+                    Bei uns arbeiten ein Architekt und ein Schreinermeister zusammen. Der eine zeichnet ein Möbel,
+                    der andere baut es in Dresden.
                 </p>
                 <ArrowRight className="mt-8 text-white" size={32} />
             </div>
@@ -310,20 +455,20 @@ const HorizontalPhilosophy = () => {
             {/* Architekt Card */}
             <div className="w-[85vw] md:w-[60vw] h-[70vh] flex flex-col justify-center">
                 <h3 className="font-display text-5xl md:text-7xl font-bold mb-8">ARCHITEKT</h3>
-                <p className="font-mono text-sm uppercase tracking-widest mb-4 border-b border-white/20 pb-2 w-fit">Fokus</p>
-                <p className="font-mono text-lg md:text-xl leading-relaxed text-gray-400 max-w-md">Proportion. Silhouette. Balance. Der Entwurf folgt keinen Trends, sondern architektonischen Prinzipien.</p>
+                <p className="font-mono text-sm uppercase tracking-widest mb-4 border-b border-white/20 pb-2 w-fit">Entwurf</p>
+                <p className="font-mono text-lg md:text-xl leading-relaxed text-gray-400 max-w-md">Niclas ist Architekt. Er entwirft unsere Möbel nach den Prinzipien seines Fachs: Proportion, Silhouette und Balance.</p>
             </div>
 
             {/* Meister Card */}
             <div className="w-[85vw] md:w-[60vw] h-[70vh] flex flex-col justify-center">
                 <h3 className="font-display text-5xl md:text-7xl font-bold mb-8">MEISTER</h3>
                 <p className="font-mono text-sm uppercase tracking-widest mb-4 border-b border-white/20 pb-2 w-fit">Handwerk</p>
-                <p className="font-mono text-lg md:text-xl leading-relaxed text-gray-400 max-w-md">Materialwissen. Präzision. 10 Jahre Erfahrung. Keine Maschine ersetzt das Auge des Meisters.</p>
+                <p className="font-mono text-lg md:text-xl leading-relaxed text-gray-400 max-w-md">Lukas ist Schreinermeister und hat zehn Jahre Erfahrung im Handwerk. Er baut die Möbel in Dresden von Hand und fügt sie mit Holzverbindungen.</p>
             </div>
 
              {/* CTA Card */}
              <div className="w-[85vw] md:w-[40vw] flex flex-col justify-center items-center text-center">
-                <p className="font-display text-4xl mb-8 font-bold">Bereit für Ihr Unikat?</p>
+                <p className="font-display text-4xl mb-8 font-bold">Möbel nach Ihren Maßen</p>
                 <Link
                     to="/beratung"
                     className="inline-block px-10 py-5 bg-white text-black border border-white font-display font-bold text-xl uppercase tracking-wide hover:bg-black hover:text-white hover:border-white transition-all duration-300 shadow-lg"
@@ -331,7 +476,7 @@ const HorizontalPhilosophy = () => {
                     Beratung starten
                 </Link>
                 <p className="mt-6 font-mono text-base leading-relaxed text-gray-400 max-w-xs">
-                    Ein Stück, das länger lebt als die Bäume, aus denen es gefertigt wurde.
+                    Sonderanfertigungen planen wir mit Ihnen im Atelier in Dresden oder in einem digitalen Termin.
                 </p>
             </div>
   
@@ -350,7 +495,10 @@ const ProductListItem: React.FC<{ product: Product, setCursorImage: (img: string
             onMouseLeave={() => !isComingSoon && setCursorImage(null)}
         >
             <div className="container mx-auto px-6 flex flex-col md:flex-row justify-between items-baseline relative z-10 pointer-events-none">
-                <div className="flex items-center gap-4">
+                {/* flex-wrap: Produktname und das Abzeichen brauchen zusammen 339px.
+                    Auf 360px breiten Geräten bietet der Container nur 312px, dann rutscht
+                    das Abzeichen in die nächste Zeile statt die Seite breiter zu machen. */}
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
                     <h3 className={`font-display text-4xl md:text-6xl font-bold uppercase pointer-events-auto ${isComingSoon ? '' : 'group-hover:translate-x-4 transition-transform duration-500'}`}>
                         {product.name}
                     </h3>
@@ -365,7 +513,7 @@ const ProductListItem: React.FC<{ product: Product, setCursorImage: (img: string
                         {product.tagline}
                      </span>
                      <span className="font-mono text-xl font-medium">
-                        {product.price.toLocaleString('de-DE', { style: 'currency', currency: 'EUR' })}
+                        {product.woodOptions?.some((w) => w.surcharge > 0) ? 'ab ' : ''}{formatPreis(product.price)}
                      </span>
                      {!isComingSoon && (
                         <ArrowUpRight className="opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
@@ -436,49 +584,162 @@ const ProductList = () => {
     );
 };
 
+// Auswahl der Holzart als Radio-Gruppe: Holzmuster, Name, Aufpreis. "schmal": in der Seitenspalte der
+// Produktseite (md bis lg zu eng für drei Kacheln) als Liste untereinander.
+const WoodSelector = ({ name, options, value, onChange, schmal = false }: { name: string, options: WoodOption[], value: string, onChange: (id: string) => void, schmal?: boolean }) => (
+    <fieldset>
+        <legend className="font-mono text-sm uppercase text-gray-500 mb-3">Holzart</legend>
+        <div className={`grid grid-cols-3 gap-2 ${schmal ? 'md:grid-cols-1 lg:grid-cols-3' : ''}`}>
+            {options.map((option) => {
+                const aktiv = option.id === value;
+                return (
+                    <label
+                        key={option.id}
+                        className={`flex cursor-pointer flex-col gap-3 border p-3 transition-colors duration-300 ${schmal ? 'md:flex-row md:items-center lg:flex-col lg:items-start' : ''} has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-black ${aktiv ? 'border-black bg-white' : 'border-gray-300 hover:border-black'}`}
+                    >
+                        <input type="radio" name={name} value={option.id} checked={aktiv} onChange={() => onChange(option.id)} className="sr-only" />
+                        <Picture src={option.swatch} alt="" className={`h-9 w-9 rounded-full object-cover ring-1 ${aktiv ? 'ring-black' : 'ring-black/10'}`} />
+                        <span className="flex flex-col gap-3">
+                            <span className="font-display text-sm font-bold uppercase leading-tight">{option.name}</span>
+                            <span className="font-mono text-xs text-gray-500">{option.surcharge ? `+ ${formatPreis(option.surcharge, true)}` : option.note}</span>
+                        </span>
+                    </label>
+                );
+            })}
+        </div>
+    </fieldset>
+);
+
+// Breite in cm, gleiche Optik wie die Holzauswahl (auch "schmal" in der Tablet-Spalte); alle Breiten kosten dasselbe
+const WidthSelector = ({ name, options, value, onChange, schmal = false }: { name: string, options: number[], value: number, onChange: (breite: number) => void, schmal?: boolean }) => (
+    <fieldset>
+        <legend className="font-mono text-sm uppercase text-gray-500 mb-3">Breite</legend>
+        <div className={`grid grid-cols-3 gap-2 ${schmal ? 'md:grid-cols-1 lg:grid-cols-3' : ''}`}>
+            {options.map((breite) => {
+                const aktiv = breite === value;
+                return (
+                    <label
+                        key={breite}
+                        className={`flex cursor-pointer flex-col gap-3 border p-3 transition-colors duration-300 ${schmal ? 'md:flex-row md:items-center lg:flex-col lg:items-start' : ''} has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-black ${aktiv ? 'border-black bg-white' : 'border-gray-300 hover:border-black'}`}
+                    >
+                        <input type="radio" name={name} value={breite} checked={aktiv} onChange={() => onChange(breite)} className="sr-only" />
+                        <span className="font-display text-sm font-bold uppercase leading-tight">{breite} cm</span>
+                        <span className="font-mono text-xs text-gray-500">× 200 cm</span>
+                    </label>
+                );
+            })}
+        </div>
+    </fieldset>
+);
+
 const ProductDetail = () => {
     const location = useLocation();
+    const navigate = useNavigate();
     const productId = location.pathname.split('/').pop();
     const product = PRODUCTS.find(p => p.id === productId);
+    // Startet immer mit der Standard-Holzart und der größten Breite, damit die vorgerenderte Seite beim
+    // Hydrieren passt; Holzart und Breite aus dem Link (?holz=eiche&breite=160) werden danach übernommen
+    const [holzId, setHolzId] = useState<string | null>(product?.woodOptions?.[0]?.id ?? null);
+    const [breite, setBreite] = useState<number | null>(product ? breiteVon(product, null) : null);
+
+    useEffect(() => {
+        const suche = new URLSearchParams(location.search);
+        const ausLink = suche.get('holz');
+        if (ausLink && product?.woodOptions?.some((w) => w.id === ausLink)) setHolzId(ausLink);
+        const breiteAusLink = Number(suche.get('breite'));
+        if (product?.widths?.includes(breiteAusLink)) setBreite(breiteAusLink);
+    }, [location.search, product]);
 
     if (!product) return null;
 
+    const holz = holzart(product, holzId);
+    const preis = product.price + (holz?.surcharge ?? 0);
+    // Galerie: Bilder der gewählten Holzart, danach alles ohne Holzbezug (Konstruktionszeichnungen)
+    const holzBilder = new Set(product.woodOptions?.flatMap((w) => w.images) ?? []);
+    const galerie = holz ? [...holz.images, ...product.images.filter((img) => !holzBilder.has(img))] : product.images;
+    // Kopfbild: alle Holzarten übereinander, die gewählte wird eingeblendet (kein Nachladen beim Wechsel)
+    const kopfbilder = product.woodOptions?.map((w) => ({ id: w.id, src: w.images[0], name: w.name })) ?? [{ id: 'standard', src: product.images[0], name: '' }];
+    const aktivesKopfbild = holz?.id ?? 'standard';
+
+    const waehleHolz = (id: string) => {
+        setHolzId(id);
+        navigate({ search: auswahlSuche(product, id, breite) }, { replace: true });
+    };
+
+    const waehleBreite = (wert: number) => {
+        setBreite(wert);
+        navigate({ search: auswahlSuche(product, holz?.id, wert) }, { replace: true });
+    };
+
     return (
         <div className="bg-am-offwhite min-h-screen">
-            {/* Hero Image Parallax */}
-            <div className="h-[80vh] w-full overflow-hidden relative">
-                <picture>
-                    <source srcSet={imageInfo(product.images[0])?.webp} type="image/webp" />
-                    <motion.img
-                        initial={{ scale: 1.2 }}
-                        animate={{ scale: 1 }}
-                        transition={{ duration: 1.5, ease: "easeOut" }}
-                        src={product.images[0]}
-                        alt={`${product.name} aus ${product.material.replace(/\.$/, '')} – ${product.tagline}`}
-                        width={imageInfo(product.images[0])?.width}
-                        height={imageInfo(product.images[0])?.height}
-                        fetchPriority="high"
-                        decoding="async"
-                        className="w-full h-full object-cover"
-                    />
-                </picture>
-                <div className="absolute inset-0 bg-black/20" />
-                <div className="absolute bottom-12 left-6 md:left-12 text-white">
-                     <h1 className="font-display text-big font-bold leading-none mb-4 uppercase">{product.name}</h1>
-                     <p className="font-mono text-lg">{product.tagline}</p>
-                </div>
+            {/* Kopfbild im 3:2-Format der Fotos, höchstens 80 % der Bildschirmhöhe: auf Handy und Tablet
+                bleibt das ganze Bett sichtbar statt eines schmalen Hochformat-Ausschnitts. Der Titel steht
+                dort unter dem Bild, ab lg wie bisher auf dem Bild. */}
+            <div className="relative">
+            <div className="w-full aspect-[3/2] max-h-[80vh] overflow-hidden relative">
+                <motion.div
+                    initial={{ scale: 1.2 }}
+                    animate={{ scale: 1 }}
+                    transition={{ duration: 1.5, ease: "easeOut" }}
+                    className="absolute inset-0"
+                >
+                    {kopfbilder.map((bild, idx) => {
+                        const aktiv = bild.id === aktivesKopfbild;
+                        return (
+                            <picture key={bild.id}>
+                                <source srcSet={imageInfo(bild.src)?.webp} type="image/webp" />
+                                <img
+                                    src={bild.src}
+                                    alt={aktiv ? `${product.name}${bild.name ? ` in ${bild.name}` : ''} – ${product.tagline}` : ''}
+                                    aria-hidden={!aktiv}
+                                    width={imageInfo(bild.src)?.width}
+                                    height={imageInfo(bild.src)?.height}
+                                    {...(idx === 0 ? { fetchPriority: 'high' as const } : {})}
+                                    decoding="async"
+                                    className={`absolute inset-0 w-full h-full object-cover object-[50%_65%] transition-opacity duration-700 ${aktiv ? 'opacity-100' : 'opacity-0'}`}
+                                />
+                            </picture>
+                        );
+                    })}
+                </motion.div>
+                {/* Schleier nur dort, wo ab lg Schrift auf dem Bild steht: unteres Drittel, von 70 %
+                    Schwarz am unteren Rand auf durchsichtig. Der flaechige Schleier ueber dem ganzen
+                    Bild war fuer die 18-px-Zeile zu schwach (2,2:1 statt 4,5:1) und hat gleichzeitig
+                    das Logo geschwaecht, das mit mix-blend-difference gezeichnet wird und bei mittlerem
+                    Grau verschwindet. Gemessen in allen drei Holzarten: H1 7,6-10,2, Zeile 5,5,
+                    Logo 7,1-7,4; die oberen zwei Drittel des Fotos bleiben unberuehrt. */}
+                <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/70 to-transparent hidden lg:block" />
+            </div>
+            <div className="px-6 pt-10 lg:absolute lg:bottom-12 lg:left-12 lg:p-0 lg:text-white">
+                 <h1 className="font-display text-big font-bold leading-none mb-4 uppercase">{product.name}</h1>
+                 <p className="font-mono text-lg">{product.tagline}</p>
+            </div>
             </div>
 
-            <div className="container mx-auto px-6 py-24 grid md:grid-cols-12 gap-12">
+            <div className="container mx-auto px-6 pt-12 pb-24 lg:py-24 grid md:grid-cols-12 gap-12">
                 <div className="md:col-span-4 max-md:order-1 md:sticky md:top-24 h-fit bg-am-offwhite md:bg-transparent pb-12 md:pb-0">
                     <div className="border-t border-black pt-6 mb-8">
                         <p className="font-mono text-sm uppercase text-gray-500 mb-2">Preis</p>
-                        <div className="flex items-baseline gap-2">
-                            <p className="font-display text-3xl font-bold">{product.price.toLocaleString('de-DE', { style: 'currency', currency: 'EUR' })}</p>
-                            <span className="font-mono text-sm text-gray-400">zzgl. Versandkosten</span>
+                        {/* flex-wrap: in der schmalen Tablet-Spalte rutscht der Zusatz unter den Preis statt in die Nachbarspalte */}
+                        <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                            <p className="font-display text-3xl font-bold" aria-live="polite">{formatPreis(preis)}</p>
+                            <span className="font-mono text-sm text-gray-400 whitespace-nowrap">zzgl. Versandkosten</span>
                         </div>
                     </div>
-                    
+
+                    {product.woodOptions && holz && (
+                        <div className="mb-8">
+                            <WoodSelector name="holzart" options={product.woodOptions} value={holz.id} onChange={waehleHolz} schmal />
+                        </div>
+                    )}
+
+                    {product.widths && breite && (
+                        <div className="mb-8">
+                            <WidthSelector name="breite" options={product.widths} value={breite} onChange={waehleBreite} schmal />
+                        </div>
+                    )}
+
                     <div className="space-y-6">
                         {product.features && product.features.length > 0 && (
                             <ul className="space-y-2">
@@ -504,8 +765,8 @@ const ProductDetail = () => {
                         </div>
                     </div>
 
-                    <Link 
-                        to={`/checkout?product=${product.id}`}
+                    <Link
+                        to={`/checkout?product=${product.id}${holz ? `&holz=${holz.id}` : ''}${breite ? `&breite=${breite}` : ''}`}
                         className="block mt-12 w-full bg-black text-white border border-black text-center py-4 px-8 font-display font-bold uppercase tracking-wide hover:bg-white hover:text-black transition-all duration-300 shadow-lg"
                     >
                         Kaufen
@@ -514,16 +775,25 @@ const ProductDetail = () => {
 
                 <div className="md:col-span-8 max-md:order-2 space-y-24">
                     <div className="space-y-6">
+                        {/* Display-Schrift mit leading-tight traegt nur kurze Absaetze.
+                            Zahlen und Fakten stehen in Material, Masse und der Merkmalsliste
+                            daneben, in Fliesstext-Groesse. text-balance verteilt die zwei
+                            Zeilen gleichmaessig, statt ein einzelnes Wort haengen zu lassen.
+                            text-2xl auf dem Handy: bei 390px traegt die Spalte nur 342px, und
+                            30px Display ergaben 18 Zeichen je Zeile. 24px ergeben 26.
+                            Die 36px-Stufe steht auf lg, nicht md: bei 768px verengt das Raster
+                            die Spalte auf 8 von 12, und 36px brauchten dort vier Zeilen. */}
                         {product.description.split('\n\n').map((paragraph, idx) => (
-                            <p key={idx} className="font-display text-3xl md:text-4xl leading-tight font-medium text-gray-900">
+                            <p key={idx} className="font-display text-2xl sm:text-3xl lg:text-4xl leading-tight font-medium text-gray-900 text-balance">
                                 {paragraph}
                             </p>
                         ))}
                     </div>
 
-                    {product.images.map((img, idx) => (
+                    {/* In Farbe, damit die Holzarten unterscheidbar sind */}
+                    {galerie.map((img, idx) => (
                         <motion.div
-                            key={idx}
+                            key={img}
                             initial={{ opacity: 0, y: 28, scale: 0.97 }}
                             whileInView={{ opacity: 1, y: 0, scale: 1 }}
                             viewport={{ once: true, margin: "-10%" }}
@@ -531,10 +801,8 @@ const ProductDetail = () => {
                         >
                             <Picture
                                 src={img}
-                                alt={idx === 0
-                                    ? `${product.name} – Gesamtansicht des handgefertigten Massivholzbetts`
-                                    : `${product.name} – Detail- und Konstruktionsansicht ${idx}`}
-                                className="w-full h-auto object-cover grayscale hover:grayscale-0 transition-all duration-700 shadow-xl"
+                                alt={bildAlt(product, img, idx)}
+                                className="w-full h-auto object-cover shadow-xl"
                             />
                         </motion.div>
                     ))}
@@ -563,13 +831,32 @@ const ProductDetail = () => {
     );
 };
 
+// Fehlertext für jede gescheiterte Bestellung: sagt, was passiert ist und was hilft
+const BESTELLFEHLER = 'Wir konnten Ihre Bestellung nicht senden. Bitte versuchen Sie es noch einmal oder schreiben Sie an architektundmeister@gmail.com.';
+
+/**
+ * Name und E-Mail teilen sich dasselbe Markup. Die Liste traegt Beschriftung und
+ * autoComplete mit, damit der Platzhalter nicht mehr aus dem Schluesselnamen entsteht
+ * (daher kam die Grossschreibung "STRASSE", die mit dem Feldnamen street gekoppelt war).
+ */
+const ANREDEFELDER = [
+  { id: 'name', platzhalter: 'NAME', label: 'Name', type: 'text', autoComplete: 'name' },
+  { id: 'email', platzhalter: 'E-MAIL', label: 'E-Mail', type: 'email', autoComplete: 'email' },
+] as const;
+
 const Checkout = () => {
     const location = useLocation();
     const navigate = useNavigate();
     const queryParams = new URLSearchParams(location.search);
     const productId = queryParams.get('product');
     const product = PRODUCTS.find(p => p.id === productId);
-    
+    // Holzart aus der Produktseite (?holz=…), im Formular weiter änderbar
+    const [holzId, setHolzId] = useState<string | null>(() => (product ? holzart(product, queryParams.get('holz'))?.id ?? null : null));
+    const holz = product ? holzart(product, holzId) : null;
+    // Breite aus der Produktseite (?breite=…), ebenfalls im Formular änderbar
+    const [breite, setBreite] = useState<number | null>(() => (product ? breiteVon(product, queryParams.get('breite')) : null));
+    const preis = product ? product.price + (holz?.surcharge ?? 0) : 0;
+
     const [formData, setFormData] = useState<OrderForm>({
       name: '', email: '', phone: '', street: '', houseNumber: '', postcode: '', city: '', country: 'Deutschland'
     });
@@ -602,13 +889,15 @@ const Checkout = () => {
             country: formData.country,
             productId: product.id,
             productName: product.name,
-            productPrice: product.price,
+            productPrice: preis,
+            woodId: holz?.id,
+            widthCm: breite ?? undefined,
           }),
         });
         const data = await res.json();
 
         if (!res.ok) {
-          throw new Error(data.error || 'Bestellung fehlgeschlagen.');
+          throw new Error(data.error || `HTTP ${res.status}`);
         }
 
         navigate('/confirmation', {
@@ -617,11 +906,15 @@ const Checkout = () => {
             product,
             formData,
             orderId: data.orderId,
+            holzName: holz?.name,
+            breite,
+            preis,
           },
         });
       } catch (err) {
+        // Technische Meldungen ("Failed to fetch", Datenbankfehler) nur in die Konsole, auf der Seite steht BESTELLFEHLER
         console.error('Order submission error:', err);
-        setError(err instanceof Error ? err.message : 'Ein Fehler ist aufgetreten. Bitte versuchen Sie es erneut.');
+        setError(BESTELLFEHLER);
         setIsSubmitting(false);
       }
     };
@@ -636,40 +929,70 @@ const Checkout = () => {
               <div className="bg-am-offwhite p-8">
                   <h3 className="font-mono uppercase tracking-widest text-sm mb-4">Bestellübersicht</h3>
                   <div className="flex justify-between items-end border-b border-gray-300 pb-4 mb-4">
-                      <span className="font-display text-2xl font-bold">{product.name}</span>
-                      <span className="font-mono">{product.price.toLocaleString('de-DE', { style: 'currency', currency: 'EUR' })}</span>
+                      <span className="font-display text-2xl font-bold">
+                          {product.name}
+                          {holz && <span className="block font-mono text-sm font-normal text-gray-500 mt-1">Holzart: {holz.name}</span>}
+                          {breite && <span className="block font-mono text-sm font-normal text-gray-500 mt-1">Größe: {breite} × 200 cm</span>}
+                      </span>
+                      <span className="font-mono" aria-live="polite">{formatPreis(preis)}</span>
                   </div>
-                  <Picture src={product.images[0]} alt={product.name} className="w-full h-64 object-cover grayscale" />
+                  {product.woodOptions && holz && (
+                      <div className="mb-6">
+                          <WoodSelector name="holzart-bestellung" options={product.woodOptions} value={holz.id} onChange={setHolzId} />
+                      </div>
+                  )}
+                  {product.widths && breite && (
+                      <div className="mb-6">
+                          <WidthSelector name="breite-bestellung" options={product.widths} value={breite} onChange={setBreite} />
+                      </div>
+                  )}
+                  <Picture
+                      src={holz?.images[0] ?? product.images[0]}
+                      alt={holz ? `${product.name} in ${holz.name}` : product.name}
+                      className="w-full h-64 object-cover"
+                  />
               </div>
            </div>
   
            <form onSubmit={handleSubmit} className="space-y-8 mt-8 md:mt-0">
-                {/* Form fields styled brutally simple */}
-                {['name', 'email'].map((field) => (
-                    <div key={field} className="relative">
+                {/* Der Platzhalter ist hier zugleich die Beschriftung. Deshalb traegt jedes Feld
+                    zusaetzlich ein aria-label (bleibt auch nach dem Tippen lesbar fuer Screenreader)
+                    und placeholder-gray-500 statt -gray-400: gray-400 erreicht auf Weiss nur 2,5:1
+                    und ist als einzige Beschriftung zu blass. */}
+                {ANREDEFELDER.map(({ id, platzhalter, label, type, autoComplete }) => (
+                    <div key={id} className="relative">
                          <input 
                             required 
-                            type={field === 'email' ? 'email' : 'text'}
-                            placeholder={field.toUpperCase()}
-                            className="w-full border-b border-black py-4 bg-transparent font-mono focus:outline-none placeholder-gray-400 focus:border-gray-800 transition-colors"
-                            onChange={e => setFormData({...formData, [field]: e.target.value})} 
+                            type={type}
+                            placeholder={platzhalter}
+                            aria-label={label}
+                            autoComplete={autoComplete}
+                            className="w-full border-b border-black py-4 bg-transparent font-mono focus:outline-none placeholder-gray-500 focus:border-gray-800 transition-colors"
+                            onChange={e => setFormData({...formData, [id]: e.target.value})} 
                          />
                     </div>
                 ))}
                 
+                {/* Strasse und Hausnummer getrennt, Ort getrennt von der Hausnummer.
+                    autoComplete nach HTML-Standard, damit der Browser in die richtigen Felder
+                    einsetzt: postal-code und address-level2 (Ort) sind eindeutig. */}
                 <div className="grid grid-cols-3 gap-8">
                     <input 
                         required 
                         type="text" 
                         placeholder="STRASSE"
-                        className="col-span-2 w-full border-b border-black py-4 bg-transparent font-mono focus:outline-none placeholder-gray-400 focus:border-gray-800 transition-colors"
+                        aria-label="Straße"
+                        autoComplete="address-line1"
+                        className="col-span-2 w-full border-b border-black py-4 bg-transparent font-mono focus:outline-none placeholder-gray-500 focus:border-gray-800 transition-colors"
                         onChange={e => setFormData({...formData, street: e.target.value})} 
                     />
                     <input 
                         required 
                         type="text" 
                         placeholder="HAUSNR."
-                        className="w-full border-b border-black py-4 bg-transparent font-mono focus:outline-none placeholder-gray-400 focus:border-gray-800 transition-colors"
+                        aria-label="Hausnummer"
+                        autoComplete="address-line2"
+                        className="w-full border-b border-black py-4 bg-transparent font-mono focus:outline-none placeholder-gray-500 focus:border-gray-800 transition-colors"
                         onChange={e => setFormData({...formData, houseNumber: e.target.value})} 
                     />
                 </div>
@@ -679,20 +1002,27 @@ const Checkout = () => {
                         required 
                         type="text" 
                         placeholder="PLZ"
-                        className="w-full border-b border-black py-4 bg-transparent font-mono focus:outline-none placeholder-gray-400 focus:border-gray-800 transition-colors"
+                        aria-label="Postleitzahl"
+                        autoComplete="postal-code"
+                        inputMode="numeric"
+                        className="w-full border-b border-black py-4 bg-transparent font-mono focus:outline-none placeholder-gray-500 focus:border-gray-800 transition-colors"
                         onChange={e => setFormData({...formData, postcode: e.target.value})} 
                     />
                      <input 
                         required 
                         type="text" 
                         placeholder="ORT"
-                        className="col-span-2 w-full border-b border-black py-4 bg-transparent font-mono focus:outline-none placeholder-gray-400 focus:border-gray-800 transition-colors"
+                        aria-label="Ort"
+                        autoComplete="address-level2"
+                        className="col-span-2 w-full border-b border-black py-4 bg-transparent font-mono focus:outline-none placeholder-gray-500 focus:border-gray-800 transition-colors"
                         onChange={e => setFormData({...formData, city: e.target.value})} 
                     />
                 </div>
 
+                {/* role="alert": die Fehlermeldung wird vorgelesen, sobald sie erscheint.
+                    Ohne sie merkt ein Screenreader-Nutzer nicht, dass die Bestellung scheiterte. */}
                 {error && (
-                  <div className="mt-4 p-4 bg-red-50 border border-red-200 text-red-700 font-mono text-sm">
+                  <div role="alert" className="mt-4 p-4 bg-red-50 border border-red-200 text-red-700 font-mono text-sm">
                     {error}
                   </div>
                 )}
@@ -703,7 +1033,7 @@ const Checkout = () => {
                     disabled={isSubmitting}
                     className="w-full bg-black text-white border border-black py-5 font-display font-bold text-xl uppercase tracking-wide hover:bg-white hover:text-black transition-all duration-300 mt-12 shadow-md hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                    {isSubmitting ? 'Wird gesendet...' : 'Bestellung Abschliessen'}
+                    {isSubmitting ? 'Wird gesendet …' : 'Bestellung abschließen'}
                 </motion.button>
            </form>
         </div>
@@ -720,11 +1050,18 @@ const Footer = () => {
                         LET'S TALK
                     </h2>
                     <div className="grid md:grid-cols-2 gap-12">
-                        <div>
+                        {/* min-w-0: ohne das bekommt die Rasterspalte die Mindestbreite ihres
+                            Inhalts. Die Mailadresse hat keine Trennstelle und ist bei text-2xl
+                            380px breit, der Container auf dem Handy nur 327px — die Spalte wuchs
+                            über den Bildschirm und die ganze Seite ließ sich seitlich schieben. */}
+                        <div className="min-w-0">
                             <p className="font-mono text-lg text-gray-400 max-w-md">
-                                Interessiert an einem maßgefertigten Stück oder einer architektonischen Beratung?
+                                Für ein Möbel nach Maß oder eine Beratung durch unseren Architekten schreiben Sie uns oder rufen Sie an.
                             </p>
-                            <a href="mailto:architektundmeister@gmail.com" className="inline-block mt-8 text-2xl font-display border-b border-white pb-1 hover:text-gray-400 hover:border-gray-400 transition-colors">
+                            {/* break-all lässt die Adresse notfalls umbrechen statt überzulaufen.
+                                break-words würde reichen, senkt aber die Mindestbreite eines
+                                inline-block nicht, deshalb break-all. */}
+                            <a href="mailto:architektundmeister@gmail.com" className="inline-block mt-8 text-xl sm:text-2xl font-display border-b border-white pb-1 break-all hover:text-gray-400 hover:border-gray-400 transition-colors">
                                 architektundmeister@gmail.com
                             </a>
                             <a href="tel:+4915122807682" className="block mt-2 text-xl font-display hover:text-gray-400 transition-colors">
@@ -758,7 +1095,7 @@ const Footer = () => {
 const Confirmation = () => {
     const location = useLocation();
     const navigate = useNavigate();
-    const state = location.state as { ref: string, product: Product, formData: OrderForm } | null;
+    const state = location.state as { ref: string, product: Product, formData: OrderForm, holzName?: string, breite?: number | null, preis?: number } | null;
   
     useEffect(() => {
         if (!state) {
@@ -779,14 +1116,74 @@ const Confirmation = () => {
         >
           <div className="absolute top-0 left-0 w-full h-1 bg-white animate-[loading_2s_ease-in-out]" />
           <h1 className="font-display text-6xl font-bold mb-6">DANKE.</h1>
-          <p className="font-mono text-gray-400 mb-4">Ihre Bestellung wurde erfolgreich übermittelt.</p>
+          <p className="font-mono text-gray-400 mb-4">Wir haben Ihre Bestellung erhalten.</p>
           <p className="font-mono text-gray-400 mb-2">Referenznummer: <span className="text-white font-bold">{state.ref}</span></p>
-          <p className="font-mono text-sm text-gray-500 mb-8">Eine Bestätigungs-E-Mail wurde an {state.formData.email} gesendet.</p>
+          <p className="font-mono text-gray-400 mb-2">
+            {state.product.name}{state.holzName ? `, ${state.holzName}` : ''}{state.breite ? `, ${state.breite} × 200 cm` : ''}
+            {state.preis != null ? ` · ${formatPreis(state.preis)}` : ''}
+          </p>
+          <p className="font-mono text-sm text-gray-500 mb-8">Wir haben Ihnen eine Bestätigung an {state.formData.email} geschickt.</p>
           <Link to="/" className="text-xl font-display underline decoration-1 underline-offset-4 hover:text-gray-300">Zurück zur Startseite</Link>
         </motion.div>
       </div>
     );
   };
+
+/**
+ * Textseite. Bewusst NICHT LegalPage wiederverwendet: deren H1 steht fest auf
+ * text-6xl, was bei kurzen Titeln ("AGB") passt, bei "Holzverbindungen statt
+ * Schrauben" aber auf dem Handy ueberlaeuft. Hier stuft die Groesse mit der
+ * Breite, und der Satzspiegel ist auf Lesbarkeit begrenzt statt auf max-w-3xl:
+ * das Projekt hat kein @tailwindcss/typography, die prose-Klassen auf den
+ * Rechtsseiten wirken also nicht und begrenzen dort auch die Zeilenlaenge nicht.
+ */
+const WissenPage = ({ slug }: { slug: keyof typeof WISSEN_TEXTS }) => {
+    const data = WISSEN_TEXTS[slug];
+    return (
+      <div className="pt-32 pb-24 px-6 bg-white min-h-screen">
+        <div className="container mx-auto max-w-3xl">
+          <h1 className="font-display text-3xl sm:text-5xl lg:text-6xl font-bold leading-[1.05] uppercase text-balance break-words">
+            {data.title}
+          </h1>
+          <p className="font-mono text-base sm:text-lg text-gray-500 mt-6 max-w-[48ch] text-pretty">
+            {data.lead}
+          </p>
+
+          <div className="mt-12 pt-12 border-t border-gray-300 max-w-[58ch]">
+            {data.content.trim().split('\n').map((line, i) => {
+              const text = line.trim();
+              if (!text) return null;
+              if (text.startsWith('**')) {
+                return (
+                  <h2 key={i} className="font-display text-xl font-bold uppercase tracking-wider text-black mt-12 first:mt-0 mb-4">
+                    {text.replace(/\*\*/g, '')}
+                  </h2>
+                );
+              }
+              return (
+                <p key={i} className="text-lg leading-relaxed text-gray-600 mb-4">
+                  {text}
+                </p>
+              );
+            })}
+          </div>
+
+          {/* Rueckweg zum Produkt. Der User will keine Links ZU den Textseiten auf der
+              Startseite, aber von hier zum Bett zu fuehren hilft der Conversion. */}
+          <div className="mt-16 pt-8 border-t border-gray-300 max-w-[58ch]">
+            <Link
+              to="/product/bett-001"
+              className="group inline-flex items-center gap-3 font-display text-2xl sm:text-3xl font-bold uppercase hover:text-gray-600 transition-colors"
+            >
+              Zum Echtholz Bett
+              <ArrowRight size={24} className="transition-transform group-hover:translate-x-1" aria-hidden="true" />
+            </Link>
+            <p className="font-mono text-sm text-gray-500 mt-3">Ab 1.699 €, gefertigt auf Bestellung in Dresden.</p>
+          </div>
+        </div>
+      </div>
+    );
+}
 
 const LegalPage = ({ type }: { type: keyof typeof LEGAL_TEXTS }) => {
     const data = LEGAL_TEXTS[type];
@@ -824,7 +1221,7 @@ const Consultation = () => (
                 </div>
                 <div className="aspect-video bg-gray-200 relative overflow-hidden">
                     <Picture
-                        src="/images/echtholzbett_2.jpg"
+                        src="/images/echtholzbett_fichte_gemacht.jpg"
                         alt="Echtholz-Bett aus der Manufaktur Architekt & Meister in Dresden"
                         className="w-full h-full object-cover grayscale hover:grayscale-0 transition-all duration-1000"
                     />
@@ -841,7 +1238,7 @@ const NotFound = () => (
             <p className="font-mono text-sm uppercase tracking-widest text-gray-500 mb-4">Fehler 404</p>
             <h1 className="font-display text-big font-bold leading-none uppercase mb-8">Seite nicht gefunden</h1>
             <p className="font-sans text-lg text-gray-600 max-w-md mb-12">
-                Die aufgerufene Seite existiert nicht oder wurde verschoben.
+                Unter dieser Adresse gibt es keine Seite.
             </p>
             <div className="flex flex-wrap gap-6 font-display text-xl font-bold uppercase">
                 <Link to="/" className="border-b border-black pb-1 hover:text-gray-600 transition-colors">Zur Startseite</Link>
@@ -864,6 +1261,11 @@ export const AppContent = () => {
   }, [location.pathname]);
 
   return (
+    // reducedMotion="user": Framer Motion wertet damit prefers-reduced-motion selbst aus und laesst
+    // bei "Bewegung reduzieren" Bewegung und Groessenaenderung weg, waehrend Deckkraft und Farbe
+    // weiter ueberblenden. Ohne diese Zeile ignoriert Framer Motion die Einstellung vollstaendig
+    // (Standard ist "never"); die Regel in index.css greift nur fuer reine CSS-Uebergaenge.
+    <MotionConfig reducedMotion="user">
     <div className="bg-am-offwhite min-h-screen selection:bg-am-black selection:text-white">
         <Header toggleMenu={() => setIsMenuOpen(!isMenuOpen)} closeMenu={() => setIsMenuOpen(false)} isMenuOpen={isMenuOpen} />
         <FullscreenMenu isOpen={isMenuOpen} close={() => setIsMenuOpen(false)} />
@@ -876,6 +1278,7 @@ export const AppContent = () => {
                             <Hero />
                             <HorizontalPhilosophy />
                             <ProductList />
+                            <Werkstatt />
                         </PageTransition>
                     } />
                     <Route path="/shop" element={<PageTransition><ProductList /></PageTransition>} />
@@ -886,6 +1289,12 @@ export const AppContent = () => {
                     <Route path="/kontakt" element={<PageTransition><Consultation /></PageTransition>} />
                     
                     {/* Legal Routes */}
+                    {/* Textseiten. Nur ueber das Menue erreichbar, aber vollwertige Routen:
+                        vorgerendert, in der Sitemap und in llms.txt. */}
+                    <Route path="/wissen/holzverbindungen" element={<PageTransition><WissenPage slug="holzverbindungen" /></PageTransition>} />
+                    <Route path="/wissen/bett-ohne-kopfteil" element={<PageTransition><WissenPage slug="bett-ohne-kopfteil" /></PageTransition>} />
+                    <Route path="/wissen/fichte-oder-eiche" element={<PageTransition><WissenPage slug="fichte-oder-eiche" /></PageTransition>} />
+                    <Route path="/wissen/massivholz-aus-dresden" element={<PageTransition><WissenPage slug="massivholz-aus-dresden" /></PageTransition>} />
                     <Route path="/impressum" element={<PageTransition><LegalPage type="imprint" /></PageTransition>} />
                     <Route path="/agb" element={<PageTransition><LegalPage type="terms" /></PageTransition>} />
                     <Route path="/datenschutz" element={<PageTransition><LegalPage type="privacy" /></PageTransition>} />
@@ -899,6 +1308,7 @@ export const AppContent = () => {
 
         <Footer />
     </div>
+    </MotionConfig>
   );
 };
 
