@@ -917,14 +917,28 @@ const Checkout = () => {
               <h1 className="font-display text-6xl font-bold mb-8 uppercase">CHECKOUT</h1>
               <div className="bg-am-offwhite p-8">
                   <h3 className="font-mono uppercase tracking-widest text-sm mb-4">Bestellübersicht</h3>
-                  <div className="flex justify-between items-end border-b border-gray-300 pb-4 mb-4">
+                  {/* Unter sm steht die Preisspalte als eigene Zeile unter dem Produktnamen
+                      (w-full erzwingt den Umbruch), rechtsbuendig wie darueber auf dem Desktop.
+                      Ohne w-full landet der umgebrochene Block links und der Preis wirkt eingerueckt.
+                      Ab sm passen Name und Preis wieder nebeneinander. */}
+                  <div className="flex flex-wrap justify-between items-end gap-x-4 gap-y-2 border-b border-gray-300 pb-4 mb-4">
                       <span className="font-display text-2xl font-bold">
                           {product.name}
                           {holz && <span className="block font-mono text-sm font-normal text-gray-500 mt-1">Holzart: {holz.name}</span>}
                           {breite && <span className="block font-mono text-sm font-normal text-gray-500 mt-1">Größe: {breite} × 200 cm</span>}
                       </span>
-                      <span className="font-mono" aria-live="polite">{formatPreis(preis)}</span>
+                      <span className="font-mono text-right w-full sm:w-auto">
+                          <span className="block" aria-live="polite">{formatPreis(preis)}</span>
+                          <span className="block text-sm text-gray-500 mt-1 whitespace-nowrap">zzgl. Versandkosten</span>
+                      </span>
                   </div>
+                  {/* Die Frage "wie viel kommt noch dazu?" wird genau dort beantwortet, wo sie zum
+                      Abbruch fuehrt. Ein fester Betrag existiert nicht: das Bett ist Sperrgut, der
+                      Preis haengt vom Ziel ab (Deutschland, EU, Schweiz). Vorkasse erst bei
+                      Produktionsbeginn, AGB Paragraph 4 -- deshalb stimmt "vorher zahlen Sie nichts". */}
+                  <p className="font-mono text-sm text-gray-500 mb-6 text-pretty">
+                      Die Versandkosten nennen wir Ihnen mit der Auftragsbestätigung. Vorher zahlen Sie nichts.
+                  </p>
                   {product.woodOptions && holz && (
                       <div className="mb-6">
                           <WoodSelector name="holzart-bestellung" options={product.woodOptions} value={holz.id} onChange={setHolzId} />
