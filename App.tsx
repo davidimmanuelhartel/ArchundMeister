@@ -1083,7 +1083,7 @@ const Footer = () => {
                                 +49 151 22807682
                             </a>
                         </div>
-                        <div className="grid grid-cols-2 font-mono text-sm text-gray-500">
+                        <div className="grid grid-cols-2 font-mono text-sm text-gray-400">
                             <ul>
                                 <li className="text-white uppercase mb-4">Rechtliches</li>
                                 <li className="mb-2"><Link to="/impressum" className="hover:text-white">Impressum</Link></li>
@@ -1098,7 +1098,7 @@ const Footer = () => {
                         </div>
                     </div>
                 </div>
-                <div className="flex justify-between items-end font-mono text-xs uppercase text-gray-600">
+                <div className="flex justify-between items-end font-mono text-xs uppercase text-gray-400">
                     <span>© {new Date().getFullYear()} Architekt & Meister</span>
                     <span>Made in Germany</span>
                 </div>
@@ -1137,7 +1137,7 @@ const Confirmation = () => {
             {state.product.name}{state.holzName ? `, ${state.holzName}` : ''}{state.breite ? `, ${state.breite} × 200 cm` : ''}
             {state.preis != null ? ` · ${formatPreis(state.preis)}` : ''}
           </p>
-          <p className="font-mono text-sm text-gray-500 mb-8">Wir haben Ihnen eine Bestätigung an {state.formData.email} geschickt.</p>
+          <p className="font-mono text-sm text-gray-400 mb-8">Wir haben Ihnen eine Bestätigung an {state.formData.email} geschickt.</p>
           <Link to="/" className="text-xl font-display underline decoration-1 underline-offset-4 hover:text-gray-300">Zurück zur Startseite</Link>
         </motion.div>
       </div>
