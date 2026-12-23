@@ -13,6 +13,7 @@ interface OrderBody {
   street: string;
   houseNumber: string;
   postcode: string;
+  city: string;
   country: string;
   productId: string;
   productName: string;
@@ -36,6 +37,37 @@ const BREITEN = [140, 160, 180];
 
 type OrderData = OrderBody & { reference: string; formattedPrice: string; woodName?: string; sizeName?: string };
 
+/**
+ * Maskiert die funf Zeichen, die in HTML etwas anderes bedeuten. Jeder Wert aus dem
+ * Bestellformular laeuft durch diese Funktion, bevor er in eine Mail kommt: ohne sie
+ * landet ein Name wie `<b>` oder `" onmouseover=` als Markup in Lukas' Postfach.
+ * Auch in Attributen (href="mailto:...") reicht das, weil " und ' mit maskiert werden.
+ */
+const esc = (value: string | number | undefined | null): string =>
+  value == null
+    ? ''
+    : String(value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+
+/**
+ * Trifft zu, wenn Postgres meldet, dass die angesprochene Spalte nicht existiert
+ * (SQLSTATE 42703, Meldung: column "city" of relation "orders" does not exist).
+ * Absichtlich eng: ein Verbindungs- oder Constraint-Fehler darf hier nicht durchrutschen.
+ */
+const istFehlendeSpalte = (err: unknown): boolean => {
+  if (typeof err === 'object' && err !== null && (err as { code?: unknown }).code === '42703') return true;
+  const message = err instanceof Error ? err.message : '';
+  return /column\s+"?city"?[\s\S]*does not exist/i.test(message);
+};
+
+/** Lieferadresse als drei Zeilen, in beiden Mails gleich aufgebaut. */
+const adressBlock = (orderData: OrderData): string =>
+  `${esc(orderData.street)} ${esc(orderData.houseNumber)}<br>${esc(orderData.postcode)} ${esc(orderData.city)}<br>${esc(orderData.country)}`;
+
 // Holzart und Größe als Zeilen in beiden Mails, jeweils nur wenn gewählt
 const woodRow = (orderData: OrderData, html: (label: string, value: string) => string) =>
   (orderData.woodName ? html('Holzart', orderData.woodName) : '') + (orderData.sizeName ? html('Größe', orderData.sizeName) : '');
@@ -50,9 +82,10 @@ function buildCustomerEmailHtml(orderData: OrderData) {
 <div class="container">
 <div class="header"><h1 style="margin:0;font-size:32px">Vielen Dank für Ihre Bestellung</h1></div>
 <div class="content">
-<p>Sehr geehrte/r ${orderData.name},</p>
+<p>Sehr geehrte/r ${esc(orderData.name)},</p>
 <p>vielen Dank für Ihre Bestellung bei Architekt & Meister.</p>
-<div class="details"><p class="reference">Referenznummer: ${orderData.reference}</p><p><strong>Produkt:</strong> ${orderData.productName}</p>${woodRow(orderData, (label, value) => `<p><strong>${label}:</strong> ${value}</p>`)}<p><strong>Preis:</strong> ${orderData.formattedPrice}</p></div>
+<div class="details"><p class="reference">Referenznummer: ${orderData.reference}</p><p><strong>Produkt:</strong> ${esc(orderData.productName)}</p>${woodRow(orderData, (label, value) => `<p><strong>${label}:</strong> ${esc(value)}</p>`)}<p><strong>Preis:</strong> ${orderData.formattedPrice}</p></div>
+<div class="details"><p style="margin-top:0"><strong>Lieferadresse</strong></p><p>${adressBlock(orderData)}</p></div>
 <p>Wir werden Ihre Anfrage schnellstmöglich bearbeiten und uns in Kürze bei Ihnen melden.</p>
 <p>Bei Fragen stehen wir Ihnen gerne zur Verfügung.</p>
 <p>Mit freundlichen Grüßen,<br>Architekt & Meister</p>
@@ -64,7 +97,7 @@ function buildCustomerEmailHtml(orderData: OrderData) {
 }
 
 function buildBusinessEmailHtml(orderData: OrderData) {
-  const phoneBlock = orderData.phone ? `<div class="section"><span class="label">Telefon:</span> <a href="tel:${orderData.phone}">${orderData.phone}</a></div>` : '';
+  const phoneBlock = orderData.phone ? `<div class="section"><span class="label">Telefon:</span> <a href="tel:${esc(orderData.phone)}">${esc(orderData.phone)}</a></div>` : '';
   return `<!DOCTYPE html>
 <html>
 <head><meta charset="utf-8">
@@ -76,15 +109,15 @@ function buildBusinessEmailHtml(orderData: OrderData) {
 <div class="content">
 <p class="reference">Referenz: ${orderData.reference}</p>
 <div class="details"><h2 style="margin-top:0">Produktinformationen</h2>
-<div class="section"><span class="label">Produkt:</span> ${orderData.productName}</div>
-<div class="section"><span class="label">Produkt-ID:</span> ${orderData.productId}</div>
-${woodRow(orderData, (label, value) => `<div class="section"><span class="label">${label}:</span> ${value}</div>`)}
+<div class="section"><span class="label">Produkt:</span> ${esc(orderData.productName)}</div>
+<div class="section"><span class="label">Produkt-ID:</span> ${esc(orderData.productId)}</div>
+${woodRow(orderData, (label, value) => `<div class="section"><span class="label">${label}:</span> ${esc(value)}</div>`)}
 <div class="section"><span class="label">Preis:</span> ${orderData.formattedPrice}</div></div>
 <div class="details"><h2 style="margin-top:0">Kundeninformationen</h2>
-<div class="section"><span class="label">Name:</span> ${orderData.name}</div>
-<div class="section"><span class="label">E-Mail:</span> <a href="mailto:${orderData.email}">${orderData.email}</a></div>${phoneBlock}</div>
+<div class="section"><span class="label">Name:</span> ${esc(orderData.name)}</div>
+<div class="section"><span class="label">E-Mail:</span> <a href="mailto:${esc(orderData.email)}">${esc(orderData.email)}</a></div>${phoneBlock}</div>
 <div class="details"><h2 style="margin-top:0">Lieferadresse</h2>
-<div class="section">${orderData.street} ${orderData.houseNumber}<br>${orderData.postcode} ${orderData.country}</div></div>
+<div class="section">${adressBlock(orderData)}</div></div>
 <p style="margin-top:30px;padding-top:20px;border-top:1px solid #ddd;color:#666;font-size:12px">Bestellt am: ${new Date().toLocaleString('de-DE', { dateStyle: 'long', timeStyle: 'short' })}</p>
 </div>
 </div>
@@ -127,8 +160,8 @@ export async function POST(request: Request) {
     );
   }
 
-  const { name, email, phone, street, houseNumber, postcode, country, productId, productName, productPrice, woodId, widthCm } = body;
-  if (!name || !email || !street || !houseNumber || !postcode || !country || !productId || !productName || productPrice == null) {
+  const { name, email, phone, street, houseNumber, postcode, city, country, productId, productName, productPrice, woodId, widthCm } = body;
+  if (!name || !email || !street || !houseNumber || !postcode || !city || !country || !productId || !productName || productPrice == null) {
     return new Response(
       JSON.stringify({ success: false, error: 'Missing required fields' }),
       { status: 400, headers: { 'Content-Type': 'application/json', ...corsHeaders } }
@@ -154,13 +187,27 @@ export async function POST(request: Request) {
   const ref = `AM-${new Date().getFullYear()}-${Math.random().toString(36).slice(2, 7).toUpperCase()}`;
   const sql = neon(dbUrl);
 
-  let orderId: string;
-  try {
-    const insertRows = await sql`
-      INSERT INTO orders (reference, customer_name, customer_email, customer_phone, street, house_number, postcode, country, product_id, product_name, product_price, status)
-      VALUES (${ref}, ${name}, ${email}, ${phone ?? null}, ${street}, ${houseNumber}, ${postcode}, ${country}, ${productId}, ${storedProductName}, ${productPrice}, 'pending')
+  // Als Funktion, weil der Aufruf unten im Notfall ein zweites Mal gebraucht wird.
+  const insertOrder = () => sql`
+      INSERT INTO orders (reference, customer_name, customer_email, customer_phone, street, house_number, postcode, city, country, product_id, product_name, product_price, status)
+      VALUES (${ref}, ${name}, ${email}, ${phone ?? null}, ${street}, ${houseNumber}, ${postcode}, ${city}, ${country}, ${productId}, ${storedProductName}, ${productPrice}, 'pending')
       RETURNING id
     `;
+
+  let orderId: string;
+  try {
+    let insertRows;
+    try {
+      insertRows = await insertOrder();
+    } catch (err) {
+      // Notnagel, kein Ersatz fuer die Migration: Laeuft supabase/migrations/001_add_city_to_orders.sql
+      // nicht vor dem Deploy, fehlt der Tabelle die Spalte city und JEDE Bestellung schluege fehl.
+      // Statt sie zu verlieren, legen wir die Spalte einmalig an und schreiben die Bestellung dann.
+      // Nur bei genau diesem Fehler, und nur ein zweiter Versuch: alles andere faellt durch.
+      if (!istFehlendeSpalte(err)) throw err;
+      await sql`ALTER TABLE orders ADD COLUMN IF NOT EXISTS city TEXT`;
+      insertRows = await insertOrder();
+    }
     const row = Array.isArray(insertRows) ? insertRows[0] : (insertRows as unknown as { id: string }[])[0];
     orderId = (row as { id: string }).id;
   } catch (err) {

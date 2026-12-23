@@ -834,6 +834,16 @@ const ProductDetail = () => {
 // Fehlertext für jede gescheiterte Bestellung: sagt, was passiert ist und was hilft
 const BESTELLFEHLER = 'Wir konnten Ihre Bestellung nicht senden. Bitte versuchen Sie es noch einmal oder schreiben Sie an architektundmeister@gmail.com.';
 
+/**
+ * Name und E-Mail teilen sich dasselbe Markup. Die Liste traegt Beschriftung und
+ * autoComplete mit, damit der Platzhalter nicht mehr aus dem Schluesselnamen entsteht
+ * (daher kam die Grossschreibung "STRASSE", die mit dem Feldnamen street gekoppelt war).
+ */
+const ANREDEFELDER = [
+  { id: 'name', platzhalter: 'NAME', label: 'Name', type: 'text', autoComplete: 'name' },
+  { id: 'email', platzhalter: 'E-MAIL', label: 'E-Mail', type: 'email', autoComplete: 'email' },
+] as const;
+
 const Checkout = () => {
     const location = useLocation();
     const navigate = useNavigate();
@@ -848,7 +858,7 @@ const Checkout = () => {
     const preis = product ? product.price + (holz?.surcharge ?? 0) : 0;
 
     const [formData, setFormData] = useState<OrderForm>({
-      name: '', email: '', phone: '', street: '', houseNumber: '', postcode: '', country: 'Deutschland'
+      name: '', email: '', phone: '', street: '', houseNumber: '', postcode: '', city: '', country: 'Deutschland'
     });
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [error, setError] = useState<string | null>(null);
@@ -875,6 +885,7 @@ const Checkout = () => {
             street: formData.street,
             houseNumber: formData.houseNumber,
             postcode: formData.postcode,
+            city: formData.city,
             country: formData.country,
             productId: product.id,
             productName: product.name,
@@ -944,38 +955,74 @@ const Checkout = () => {
            </div>
   
            <form onSubmit={handleSubmit} className="space-y-8 mt-8 md:mt-0">
-                {/* Form fields styled brutally simple */}
-                {['name', 'email', 'street'].map((field) => (
-                    <div key={field} className="relative">
+                {/* Der Platzhalter ist hier zugleich die Beschriftung. Deshalb traegt jedes Feld
+                    zusaetzlich ein aria-label (bleibt auch nach dem Tippen lesbar fuer Screenreader)
+                    und placeholder-gray-500 statt -gray-400: gray-400 erreicht auf Weiss nur 2,5:1
+                    und ist als einzige Beschriftung zu blass. */}
+                {ANREDEFELDER.map(({ id, platzhalter, label, type, autoComplete }) => (
+                    <div key={id} className="relative">
                          <input 
                             required 
-                            type={field === 'email' ? 'email' : 'text'}
-                            placeholder={field.toUpperCase()}
-                            className="w-full border-b border-black py-4 bg-transparent font-mono focus:outline-none placeholder-gray-400 focus:border-gray-800 transition-colors"
-                            onChange={e => setFormData({...formData, [field]: e.target.value})} 
+                            type={type}
+                            placeholder={platzhalter}
+                            aria-label={label}
+                            autoComplete={autoComplete}
+                            className="w-full border-b border-black py-4 bg-transparent font-mono focus:outline-none placeholder-gray-500 focus:border-gray-800 transition-colors"
+                            onChange={e => setFormData({...formData, [id]: e.target.value})} 
                          />
                     </div>
                 ))}
                 
-                <div className="grid grid-cols-2 gap-8">
+                {/* Strasse und Hausnummer getrennt, Ort getrennt von der Hausnummer.
+                    autoComplete nach HTML-Standard, damit der Browser in die richtigen Felder
+                    einsetzt: postal-code und address-level2 (Ort) sind eindeutig. */}
+                <div className="grid grid-cols-3 gap-8">
+                    <input 
+                        required 
+                        type="text" 
+                        placeholder="STRASSE"
+                        aria-label="Straße"
+                        autoComplete="address-line1"
+                        className="col-span-2 w-full border-b border-black py-4 bg-transparent font-mono focus:outline-none placeholder-gray-500 focus:border-gray-800 transition-colors"
+                        onChange={e => setFormData({...formData, street: e.target.value})} 
+                    />
+                    <input 
+                        required 
+                        type="text" 
+                        placeholder="HAUSNR."
+                        aria-label="Hausnummer"
+                        autoComplete="address-line2"
+                        className="w-full border-b border-black py-4 bg-transparent font-mono focus:outline-none placeholder-gray-500 focus:border-gray-800 transition-colors"
+                        onChange={e => setFormData({...formData, houseNumber: e.target.value})} 
+                    />
+                </div>
+
+                <div className="grid grid-cols-3 gap-8">
                     <input 
                         required 
                         type="text" 
                         placeholder="PLZ"
-                        className="w-full border-b border-black py-4 bg-transparent font-mono focus:outline-none"
+                        aria-label="Postleitzahl"
+                        autoComplete="postal-code"
+                        inputMode="numeric"
+                        className="w-full border-b border-black py-4 bg-transparent font-mono focus:outline-none placeholder-gray-500 focus:border-gray-800 transition-colors"
                         onChange={e => setFormData({...formData, postcode: e.target.value})} 
                     />
                      <input 
                         required 
                         type="text" 
                         placeholder="ORT"
-                        className="w-full border-b border-black py-4 bg-transparent font-mono focus:outline-none"
-                        onChange={e => setFormData({...formData, houseNumber: e.target.value})} 
+                        aria-label="Ort"
+                        autoComplete="address-level2"
+                        className="col-span-2 w-full border-b border-black py-4 bg-transparent font-mono focus:outline-none placeholder-gray-500 focus:border-gray-800 transition-colors"
+                        onChange={e => setFormData({...formData, city: e.target.value})} 
                     />
                 </div>
 
+                {/* role="alert": die Fehlermeldung wird vorgelesen, sobald sie erscheint.
+                    Ohne sie merkt ein Screenreader-Nutzer nicht, dass die Bestellung scheiterte. */}
                 {error && (
-                  <div className="mt-4 p-4 bg-red-50 border border-red-200 text-red-700 font-mono text-sm">
+                  <div role="alert" className="mt-4 p-4 bg-red-50 border border-red-200 text-red-700 font-mono text-sm">
                     {error}
                   </div>
                 )}
