@@ -7,6 +7,7 @@ import { useSeo } from './useSeo';
 import { Picture, imageInfo } from './Picture';
 import { Product, OrderForm, WoodOption } from './types';
 import { motion, useScroll, useTransform, AnimatePresence, useSpring, useMotionValue, MotionConfig } from 'framer-motion';
+import { Analytics } from '@vercel/analytics/react';
 
 // --- Utilities ---
 
@@ -1269,6 +1270,20 @@ const App: React.FC = () => {
   return (
     <BrowserRouter>
         <AppContent />
+        {/* Besucherzaehlung. Steht bewusst hier und nicht in AppContent: AppContent rendert
+            der Prerender (entry-server.tsx), und das vorgerenderte HTML soll sich nicht aendern.
+            Analytics mountet nur im Browser und laedt /_vercel/insights/script.js von Vercel.
+
+            Ohne Cookies, ohne Eintrag im Speicher des Geraets: Vercel bildet aus der Anfrage
+            einen Hashwert, der nach einem Tag verfaellt. Deshalb braucht die Seite kein
+            Einwilligungsbanner (Paragraph 25 TDDDG greift nur, wenn etwas auf dem Geraet
+            abgelegt oder von dort gelesen wird).
+
+            Der Bestelltrichter braucht keine Custom Events (die gibt es erst ab dem Pro-Tarif):
+            /checkout und /confirmation sind eigene Routen, ihre Seitenaufrufe sind die beiden
+            Stufen. Angefangen = Aufrufe von /checkout, abgeschlossen = Aufrufe von /confirmation
+            (dorthin kommt man nur nach einer erfolgreichen Bestellung). */}
+        <Analytics />
     </BrowserRouter>
   );
 };

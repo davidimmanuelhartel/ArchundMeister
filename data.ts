@@ -179,6 +179,9 @@ Wir erheben nur Daten, die für die Vertragsabwicklung oder den technischen Betr
 **Hosting**
 Diese Website wird bei Vercel Inc. gehostet. Beim Aufruf der Seite wird Ihre IP-Adresse technisch bedingt an Vercel übermittelt.
 
+**Reichweitenmessung**
+Wir zählen Seitenaufrufe mit Vercel Web Analytics, einem Dienst unseres Hosters Vercel Inc. Die Messung kommt ohne Cookies aus und legt nichts auf Ihrem Gerät ab. Vercel bildet aus Ihrer Anfrage einen Hashwert, der nach einem Tag verfällt und sich keiner Person zuordnen lässt. Wir sehen daraus, welche Seiten wie oft aufgerufen werden, von welcher Website Besucher kommen und aus welchem Land. Rechtsgrundlage ist unser berechtigtes Interesse an einer Reichweitenmessung ohne Personenbezug, Art. 6 Abs. 1 lit. f DSGVO.
+
 **Schriftarten (Google Fonts)**
 Wir binden Schriftarten von Google Fonts ein, die beim Laden der Seite von Servern der Google LLC geladen werden. Dabei wird Ihre IP-Adresse an Google übertragen.
 
