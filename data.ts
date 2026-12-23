@@ -249,7 +249,7 @@ Datum:
     title: "Versand & Retouren",
     content: `
 **Versand**
-Wir liefern nach Deutschland, EU und in die Schweiz. Kosten werden im Checkout berechnet.
+Wir liefern nach Deutschland, in die EU und in die Schweiz. Die Versandkosten berechnen wir gesondert und nennen sie Ihnen mit der Auftragsbestätigung.
 
 **Retouren**
 Für unsere Standardprodukte (aktuell: das Modell „Echtholz Bett") steht Ihnen ein gesetzliches 14-tägiges Widerrufsrecht zu, siehe unsere Widerrufsbelehrung. Die unmittelbaren Kosten der Rücksendung tragen Sie als Kunde; da es sich um ein sperriges Möbelstück handelt, nehmen Sie hierfür bitte vorab Kontakt mit uns auf.
