@@ -725,7 +725,7 @@ const ProductDetail = () => {
                         {/* flex-wrap: in der schmalen Tablet-Spalte rutscht der Zusatz unter den Preis statt in die Nachbarspalte */}
                         <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
                             <p className="font-display text-3xl font-bold" aria-live="polite">{formatPreis(preis)}</p>
-                            <span className="font-mono text-sm text-gray-400 whitespace-nowrap">zzgl. Versandkosten</span>
+                            <span className="font-mono text-sm text-gray-500 whitespace-nowrap">zzgl. Versandkosten</span>
                         </div>
                     </div>
 
