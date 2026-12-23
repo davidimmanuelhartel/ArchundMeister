@@ -188,6 +188,9 @@ Wir binden Schriftarten von Google Fonts ein, die beim Laden der Seite von Serve
 **Bestellabwicklung**
 Bei einer Bestellung werden Ihre Angaben (Name, E-Mail, Telefon, Lieferadresse, Bestelldetails) in einer Datenbank bei Neon gespeichert und die Bestellbestätigung per E-Mail über den Dienstleister Resend versendet.
 
+**Anfragen über das Kontaktformular**
+Wenn Sie das Formular auf der Seite Kontakt nutzen, senden wir Ihre Angaben (Anliegen, Name, E-Mail, auf Wunsch Telefon, Firma und Stückzahl, dazu Ihre Nachricht) per E-Mail über den Dienstleister Resend an unser Postfach. In einer Datenbank gespeichert werden sie nicht. Wir verarbeiten die Angaben, um Ihre Anfrage zu beantworten. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO, soweit die Anfrage einen Vertrag vorbereitet, sonst unser berechtigtes Interesse an der Beantwortung nach Art. 6 Abs. 1 lit. f DSGVO. Die Anfrage bleibt in unserem Postfach, bis sie erledigt ist und keine gesetzliche Aufbewahrungsfrist mehr entgegensteht.
+
 **Weitergabe**
 Eine Weitergabe Ihrer Daten erfolgt nur an die oben genannten technischen Dienstleister sowie an Versanddienstleister zur Zustellung Ihrer Bestellung.
 

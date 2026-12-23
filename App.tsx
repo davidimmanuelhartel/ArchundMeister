@@ -772,6 +772,12 @@ const ProductDetail = () => {
                     >
                         Kaufen
                     </Link>
+                    {/* Wer nicht sofort kauft, hatte bisher keinen zweiten Weg. Bewusst leise:
+                        eine Zeile unter dem Knopf, nicht daneben. */}
+                    <p className="font-mono text-sm text-gray-500 mt-4 text-pretty">
+                        Für Sondermaße oder mehrere Betten:{' '}
+                        <Link to="/beratung" className="border-b border-gray-500 hover:text-am-black hover:border-am-black transition-colors">Anfrage stellen</Link>
+                    </p>
                 </div>
 
                 <div className="md:col-span-8 max-md:order-2 space-y-24">
@@ -1220,8 +1226,161 @@ const LegalPage = ({ type }: { type: keyof typeof LEGAL_TEXTS }) => {
     );
 }
 
+/**
+ * Anliegen des Anfrageformulars. Dieselbe Liste fuehrt api/inquiry.ts, das einen
+ * unbekannten Wert abweist — bewusst doppelt, weil die Serverless-Funktion keine
+ * Frontend-Dateien importiert.
+ */
+const ANLIEGEN = [
+    { id: 'frage', name: 'Frage zum Bett' },
+    { id: 'sondermass', name: 'Sondermaß oder Sonderanfertigung' },
+    { id: 'menge', name: 'Mehrere Betten' },
+    { id: 'anderes', name: 'Etwas anderes' },
+] as const;
+
+// Gleiche Feldoptik wie im Checkout, damit beide Formulare dieselbe Sprache sprechen.
+const FELD_KLASSE = 'w-full border-b border-black py-4 bg-transparent font-mono focus:outline-none placeholder-gray-500 focus:border-gray-800 transition-colors';
+// Beschriftungen in der Form, die die Produktseite fuer "PREIS" und "Material" nutzt.
+const BESCHRIFTUNG_KLASSE = 'block font-mono text-sm uppercase text-gray-500 mb-1';
+
+const Anfrageformular = () => {
+    const [anliegen, setAnliegen] = useState<string>('frage');
+    const [sendet, setSendet] = useState(false);
+    const [fertig, setFertig] = useState(false);
+    const [fehler, setFehler] = useState<string | null>(null);
+
+    const senden = async (e: React.FormEvent<HTMLFormElement>) => {
+        e.preventDefault();
+        const f = new FormData(e.currentTarget);
+        setSendet(true);
+        setFehler(null);
+        try {
+            const antwort = await fetch('/api/inquiry', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    anliegen: f.get('anliegen'),
+                    name: f.get('name'),
+                    email: f.get('email'),
+                    phone: f.get('phone') || undefined,
+                    company: f.get('company') || undefined,
+                    quantity: f.get('quantity') ? Number(f.get('quantity')) : undefined,
+                    message: f.get('message'),
+                    website: f.get('website') || undefined,
+                }),
+            });
+            if (!antwort.ok) throw new Error(String(antwort.status));
+            setFertig(true);
+        } catch {
+            setFehler('Die Anfrage ging nicht raus.');
+        } finally {
+            setSendet(false);
+        }
+    };
+
+    if (fertig) {
+        return (
+            <div role="status" className="border border-black p-8 md:p-12">
+                <p className="font-display text-3xl md:text-4xl font-bold uppercase mb-4">Ihre Anfrage ist da.</p>
+                <p className="font-sans text-lg text-gray-700 max-w-md text-pretty">
+                    Wir lesen sie und melden uns bei Ihnen. Wenn es eilt, rufen Sie an:{' '}
+                    <a href="tel:+4915122807682" className="border-b border-black hover:text-gray-600 transition-colors">+49 151 22807682</a>.
+                </p>
+            </div>
+        );
+    }
+
+    return (
+        <form onSubmit={senden} className="max-w-xl">
+            {/* Honigtopf: ein Mensch sieht dieses Feld nie, ein Bot fuellt es aus. Nicht
+                display:none — das ueberspringen Bots. Abseits des Bildschirms, ohne Tabstopp. */}
+            <div aria-hidden="true" className="absolute -left-[9999px] w-px h-px overflow-hidden">
+                <label htmlFor="website">Website</label>
+                <input id="website" name="website" type="text" tabIndex={-1} autoComplete="off" />
+            </div>
+
+            <div className="mb-8">
+                <label htmlFor="anliegen" className={BESCHRIFTUNG_KLASSE}>Worum geht es?</label>
+                <select
+                    id="anliegen"
+                    name="anliegen"
+                    required
+                    value={anliegen}
+                    onChange={(e) => setAnliegen(e.target.value)}
+                    className={FELD_KLASSE}
+                >
+                    {ANLIEGEN.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
+                </select>
+            </div>
+
+            <div className="grid sm:grid-cols-2 gap-x-6 gap-y-8 mb-8">
+                <div>
+                    <label htmlFor="anfrage-name" className={BESCHRIFTUNG_KLASSE}>Name</label>
+                    <input id="anfrage-name" name="name" type="text" required maxLength={120} autoComplete="name" className={FELD_KLASSE} />
+                </div>
+                <div>
+                    <label htmlFor="anfrage-email" className={BESCHRIFTUNG_KLASSE}>E-Mail</label>
+                    <input id="anfrage-email" name="email" type="email" required maxLength={180} autoComplete="email" className={FELD_KLASSE} />
+                </div>
+                <div>
+                    <label htmlFor="anfrage-phone" className={BESCHRIFTUNG_KLASSE}>Telefon (optional)</label>
+                    <input id="anfrage-phone" name="phone" type="tel" maxLength={40} autoComplete="tel" inputMode="tel" className={FELD_KLASSE} />
+                </div>
+                {anliegen === 'menge' && (
+                    <div>
+                        <label htmlFor="anfrage-quantity" className={BESCHRIFTUNG_KLASSE}>Wie viele Betten (optional)</label>
+                        <input id="anfrage-quantity" name="quantity" type="number" min={1} max={1000} inputMode="numeric" className={FELD_KLASSE} />
+                    </div>
+                )}
+                {anliegen === 'menge' && (
+                    <div className="sm:col-span-2">
+                        <label htmlFor="anfrage-company" className={BESCHRIFTUNG_KLASSE}>Firma oder Büro (optional)</label>
+                        <input id="anfrage-company" name="company" type="text" maxLength={120} autoComplete="organization" className={FELD_KLASSE} />
+                    </div>
+                )}
+            </div>
+
+            <div className="mb-8">
+                <label htmlFor="anfrage-message" className={BESCHRIFTUNG_KLASSE}>Ihre Nachricht</label>
+                <textarea
+                    id="anfrage-message"
+                    name="message"
+                    required
+                    rows={6}
+                    minLength={10}
+                    maxLength={4000}
+                    className={`${FELD_KLASSE} resize-y`}
+                />
+            </div>
+
+            {fehler && (
+                <div role="alert" className="border border-black bg-white p-4 mb-8 font-mono text-sm">
+                    {fehler} Bitte rufen Sie an:{' '}
+                    <a href="tel:+4915122807682" className="border-b border-black">+49 151 22807682</a>{' '}
+                    oder schreiben Sie an{' '}
+                    <a href="mailto:architektundmeister@gmail.com" className="border-b border-black">architektundmeister@gmail.com</a>.
+                </div>
+            )}
+
+            <motion.button
+                whileTap={sendet ? undefined : { scale: 0.97 }}
+                type="submit"
+                disabled={sendet}
+                className="w-full bg-black text-white border border-black py-5 font-display font-bold text-xl uppercase tracking-wide hover:bg-white hover:text-black transition-all duration-300 shadow-md hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+                {sendet ? 'Wird gesendet …' : 'Anfrage senden'}
+            </motion.button>
+
+            <p className="font-mono text-sm text-gray-500 mt-4 text-pretty">
+                Ihre Angaben nutzen wir nur, um die Anfrage zu beantworten. Was damit geschieht, steht in der{' '}
+                <Link to="/datenschutz" className="border-b border-gray-500 hover:text-am-black hover:border-am-black transition-colors">Datenschutzerklärung</Link>.
+            </p>
+        </form>
+    );
+};
+
 const Consultation = () => (
-    <div className="min-h-screen bg-am-offwhite flex flex-col justify-center px-6 pt-32">
+    <div className="min-h-screen bg-am-offwhite px-6 pt-32 pb-24">
         <div className="container mx-auto">
              <h1 className="font-display text-huge leading-none mb-12 font-bold">KONTAKT</h1>
              <div className="grid md:grid-cols-2 gap-12 border-t border-black pt-12">
@@ -1243,9 +1402,17 @@ const Consultation = () => (
                     <div className="absolute inset-0 border border-black/5 pointer-events-none"></div>
                 </div>
              </div>
+             <div className="border-t border-black mt-24 pt-12">
+                <h2 className="font-display text-big font-bold leading-none uppercase mb-4">Anfrage</h2>
+                <p className="font-sans text-lg text-gray-700 max-w-md mb-12 text-pretty">
+                    Schreiben Sie uns, worum es geht. Sie brauchen kein Mailprogramm dafür.
+                </p>
+                <Anfrageformular />
+             </div>
         </div>
     </div>
 );
+
 
 const NotFound = () => (
     <div className="min-h-screen bg-am-offwhite flex flex-col justify-center px-6 pt-32 pb-20">
