@@ -1,5 +1,5 @@
 /**
- * Nimmt Anfragen von /beratung entgegen und schickt sie als Mail.
+ * Nimmt Anfragen von /kontakt entgegen und schickt sie als Mail.
  *
  * Bewusst ohne Datenbank: anders als eine Bestellung ist eine Anfrage erst dann
  * angekommen, wenn sie im Postfach liegt. Scheitert der Mailversand, meldet die
@@ -21,6 +21,11 @@ interface InquiryBody {
   company?: string;
   /** Nur bei anliegen "menge": gewuenschte Stueckzahl. */
   quantity?: number;
+  /** Nur bei anliegen "muster": Lieferadresse fuer die Holzmuster. */
+  street?: string;
+  houseNumber?: string;
+  postcode?: string;
+  city?: string;
   message: string;
   /** Honigtopf. Ein Mensch sieht dieses Feld nie; ein Bot fuellt es aus. */
   website?: string;
@@ -29,13 +34,14 @@ interface InquiryBody {
 /** Anzeigenamen wie im Formular. Ein unbekannter Wert wird abgewiesen. */
 const ANLIEGEN: Record<string, string> = {
   frage: 'Frage zum Bett',
+  muster: 'Holzmuster',
   sondermass: 'Sondermaß oder Sonderanfertigung',
   menge: 'Mehrere Betten',
   anderes: 'Etwas anderes',
 };
 
 /** Obergrenzen je Feld. Ohne sie kann eine Anfrage beliebig gross werden. */
-const MAX = { name: 120, email: 180, phone: 40, company: 120, message: 4000 } as const;
+const MAX = { name: 120, email: 180, phone: 40, company: 120, street: 120, houseNumber: 20, postcode: 12, city: 80, message: 4000 } as const;
 
 /**
  * Maskiert die fuenf Zeichen, die in HTML etwas anderes bedeuten. Dieselbe Funktion
@@ -69,6 +75,8 @@ const fehler = (status: number, error: string) =>
   });
 
 function buildBusinessEmailHtml(d: Required<Pick<InquiryBody, 'name' | 'email' | 'message'>> & InquiryBody, anliegenName: string) {
+  // Eine Zeile statt vier: so steht die Adresse in der Mail, wie man sie auf ein Paket schreibt.
+  const adresse = d.street && d.postcode ? `${d.street} ${d.houseNumber || ''}, ${d.postcode} ${d.city || ''}`.replace(/\s+/g, ' ').trim() : '';
   const zeile = (label: string, wert: string) =>
     wert ? `<div class="section"><span class="label">${label}:</span> ${wert}</div>` : '';
   return `<!DOCTYPE html>
@@ -85,7 +93,8 @@ ${zeile('Name', esc(d.name))}
 ${zeile('E-Mail', `<a href="mailto:${esc(d.email)}">${esc(d.email)}</a>`)}
 ${zeile('Telefon', d.phone ? `<a href="tel:${esc(d.phone)}">${esc(d.phone)}</a>` : '')}
 ${zeile('Firma oder Büro', esc(d.company))}
-${zeile('Stückzahl', d.quantity != null ? String(d.quantity) : '')}</div>
+${zeile('Stückzahl', d.quantity != null ? String(d.quantity) : '')}
+${zeile('Lieferadresse', adresse ? esc(adresse) : '')}</div>
 <div class="details"><h2 style="margin-top:0">Nachricht</h2>
 <div class="section">${escMehrzeilig(d.message)}</div></div>
 <p style="margin-top:30px;padding-top:20px;border-top:1px solid #ddd;color:#666;font-size:12px">Eingegangen am ${new Date().toLocaleString('de-DE', { dateStyle: 'long', timeStyle: 'short' })}. Eine Antwort auf diese Mail geht an ${esc(d.email)}.</p>
@@ -111,7 +120,7 @@ function buildSenderEmailHtml(name: string, anliegenName: string) {
 <div class="header"><h1 style="margin:0;font-size:32px">Ihre Anfrage ist da</h1></div>
 <div class="content">
 <p>Guten Tag ${esc(name)},</p>
-<p>Ihre Anfrage zum Thema „${esc(anliegenName)}“ liegt bei uns im Postfach. Wir lesen sie und melden uns bei Ihnen.</p>
+<p>Ihre Anfrage zum Thema „${esc(anliegenName)}“ liegt bei uns im Postfach. Wir melden uns innerhalb von zwei Werktagen bei Ihnen.</p>
 <p>Wenn es eilt, rufen Sie an: <a href="tel:+4915122807682">+49 151 22807682</a>.</p>
 <p style="margin-top:30px">Architekt &amp; Meister, Dresden</p>
 </div>
@@ -152,6 +161,10 @@ export async function POST(request: Request) {
   const message = (body.message || '').trim();
   const phone = (body.phone || '').trim();
   const company = (body.company || '').trim();
+  const street = (body.street || '').trim();
+  const houseNumber = (body.houseNumber || '').trim();
+  const postcode = (body.postcode || '').trim();
+  const city = (body.city || '').trim();
   const anliegenName = ANLIEGEN[body.anliegen];
 
   if (!anliegenName) return fehler(400, 'Unbekanntes Anliegen');
@@ -163,9 +176,19 @@ export async function POST(request: Request) {
     email.length > MAX.email ||
     phone.length > MAX.phone ||
     company.length > MAX.company ||
+    street.length > MAX.street ||
+    houseNumber.length > MAX.houseNumber ||
+    postcode.length > MAX.postcode ||
+    city.length > MAX.city ||
     message.length > MAX.message
   ) {
     return fehler(400, 'Eingabe zu lang');
+  }
+
+  // Ein Holzmuster ohne Adresse koennen wir nicht verschicken. Deshalb hier Pflicht,
+  // sonst kostet jede Musteranfrage eine Rueckfrage.
+  if (body.anliegen === 'muster' && !(street && houseNumber && postcode && city)) {
+    return fehler(400, 'Für Holzmuster brauchen wir die Lieferadresse');
   }
 
   let quantity: number | undefined;
@@ -178,7 +201,7 @@ export async function POST(request: Request) {
 
   if (!resendKey) return fehler(500, 'RESEND_API_KEY is not set');
 
-  const daten = { ...body, name, email, message, phone, company, quantity };
+  const daten = { ...body, name, email, message, phone, company, quantity, street, houseNumber, postcode, city };
 
   // Die Mail ins Postfach ist die eigentliche Zustellung: scheitert sie, ist die Anfrage weg.
   const anBetrieb = await fetch('https://api.resend.com/emails', {

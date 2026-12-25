@@ -1,6 +1,6 @@
 
 import React, { useState, useEffect, useRef } from 'react';
-import { BrowserRouter, Routes, Route, useLocation, useNavigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { Menu, X, ArrowRight, ArrowUpRight, CheckCircle } from 'lucide-react';
 import { PRODUCTS, LEGAL_TEXTS, WISSEN_TEXTS, FAQ } from './data';
 import { useSeo } from './useSeo';
@@ -220,7 +220,6 @@ const FullscreenMenu = ({ isOpen, close }: { isOpen: boolean, close: () => void 
                     {[
                         { name: "Home", path: "/" },
                         { name: "Kollektion", path: "/shop" },
-                        { name: "Beratung", path: "/beratung" },
                         { name: "Kontakt", path: "/kontakt" }
                     ].map((item, i) => (
                         <motion.div
@@ -425,7 +424,7 @@ const Werkstatt = () => (
           Im Moment können Sie das <Link to="/product/bett-001" className="underline underline-offset-4 decoration-gray-400 hover:decoration-am-black">Echtholz Bett</Link> bestellen,
           ab 1.699 € in Fichte. Stuhl und Beistelltisch kommen noch. Brauchen Sie andere Maße
           oder ein Möbel nach eigenem Entwurf, sprechen Sie mit uns: im{' '}
-          <Link to="/beratung" className="underline underline-offset-4 decoration-gray-400 hover:decoration-am-black">Atelier</Link> in der
+          <Link to="/kontakt" className="underline underline-offset-4 decoration-gray-400 hover:decoration-am-black">Atelier</Link> in der
           Buchenstraße 20 oder digital.
         </p>
       </div>
@@ -471,7 +470,7 @@ const HorizontalPhilosophy = () => {
              <div className="w-[85vw] md:w-[40vw] flex flex-col justify-center items-center text-center">
                 <p className="font-display text-4xl mb-8 font-bold">Möbel nach Ihren Maßen</p>
                 <Link
-                    to="/beratung"
+                    to="/kontakt"
                     className="inline-block px-10 py-5 bg-white text-black border border-white font-display font-bold text-xl uppercase tracking-wide hover:bg-black hover:text-white hover:border-white transition-all duration-300 shadow-lg"
                 >
                     Beratung starten
@@ -732,6 +731,12 @@ const ProductDetail = () => {
                     {product.woodOptions && holz && (
                         <div className="mb-8">
                             <WoodSelector name="holzart" options={product.woodOptions} value={holz.id} onChange={waehleHolz} schmal />
+                            {/* Genau hier entsteht der Zweifel: drei Holzarten auf dem Bildschirm,
+                                keine davon in der Hand. */}
+                            <p className="font-mono text-sm text-gray-500 mt-4 text-pretty">
+                                Die Holzart lieber zuerst in der Hand halten:{' '}
+                                <Link to="/kontakt" className="border-b border-gray-500 hover:text-am-black hover:border-am-black transition-colors">Holzmuster anfordern</Link>
+                            </p>
                         </div>
                     )}
 
@@ -776,7 +781,7 @@ const ProductDetail = () => {
                         eine Zeile unter dem Knopf, nicht daneben. */}
                     <p className="font-mono text-sm text-gray-500 mt-4 text-pretty">
                         Für Sondermaße oder mehrere Betten:{' '}
-                        <Link to="/beratung" className="border-b border-gray-500 hover:text-am-black hover:border-am-black transition-colors">Anfrage stellen</Link>
+                        <Link to="/kontakt" className="border-b border-gray-500 hover:text-am-black hover:border-am-black transition-colors">Anfrage stellen</Link>
                     </p>
                 </div>
 
@@ -1233,6 +1238,7 @@ const LegalPage = ({ type }: { type: keyof typeof LEGAL_TEXTS }) => {
  */
 const ANLIEGEN = [
     { id: 'frage', name: 'Frage zum Bett' },
+    { id: 'muster', name: 'Holzmuster' },
     { id: 'sondermass', name: 'Sondermaß oder Sonderanfertigung' },
     { id: 'menge', name: 'Mehrere Betten' },
     { id: 'anderes', name: 'Etwas anderes' },
@@ -1265,6 +1271,10 @@ const Anfrageformular = () => {
                     phone: f.get('phone') || undefined,
                     company: f.get('company') || undefined,
                     quantity: f.get('quantity') ? Number(f.get('quantity')) : undefined,
+                    street: f.get('street') || undefined,
+                    houseNumber: f.get('houseNumber') || undefined,
+                    postcode: f.get('postcode') || undefined,
+                    city: f.get('city') || undefined,
                     message: f.get('message'),
                     website: f.get('website') || undefined,
                 }),
@@ -1283,7 +1293,7 @@ const Anfrageformular = () => {
             <div role="status" className="border border-black p-8 md:p-12">
                 <p className="font-display text-3xl md:text-4xl font-bold uppercase mb-4">Ihre Anfrage ist da.</p>
                 <p className="font-sans text-lg text-gray-700 max-w-md text-pretty">
-                    Wir lesen sie und melden uns bei Ihnen. Wenn es eilt, rufen Sie an:{' '}
+                    Wir melden uns innerhalb von zwei Werktagen bei Ihnen. Wenn es eilt, rufen Sie an:{' '}
                     <a href="tel:+4915122807682" className="border-b border-black hover:text-gray-600 transition-colors">+49 151 22807682</a>.
                 </p>
             </div>
@@ -1339,6 +1349,32 @@ const Anfrageformular = () => {
                     </div>
                 )}
             </div>
+
+            {anliegen === 'muster' && (
+                <>
+                    {/* Ohne Adresse kann niemand ein Muster verschicken, deshalb hier Pflicht.
+                        Aufteilung und autoComplete wie im Checkout: address-line1/2, postal-code
+                        und address-level2 sind die Werte, die Browser richtig einsetzen. */}
+                    <div className="grid grid-cols-3 gap-x-6 gap-y-8 mb-8">
+                        <div className="col-span-2">
+                            <label htmlFor="anfrage-street" className={BESCHRIFTUNG_KLASSE}>Straße</label>
+                            <input id="anfrage-street" name="street" type="text" required maxLength={120} autoComplete="address-line1" className={FELD_KLASSE} />
+                        </div>
+                        <div>
+                            <label htmlFor="anfrage-housenumber" className={BESCHRIFTUNG_KLASSE}>Hausnr.</label>
+                            <input id="anfrage-housenumber" name="houseNumber" type="text" required maxLength={20} autoComplete="address-line2" className={FELD_KLASSE} />
+                        </div>
+                        <div>
+                            <label htmlFor="anfrage-postcode" className={BESCHRIFTUNG_KLASSE}>PLZ</label>
+                            <input id="anfrage-postcode" name="postcode" type="text" required maxLength={12} autoComplete="postal-code" inputMode="numeric" className={FELD_KLASSE} />
+                        </div>
+                        <div className="col-span-2">
+                            <label htmlFor="anfrage-city" className={BESCHRIFTUNG_KLASSE}>Ort</label>
+                            <input id="anfrage-city" name="city" type="text" required maxLength={80} autoComplete="address-level2" className={FELD_KLASSE} />
+                        </div>
+                    </div>
+                </>
+            )}
 
             <div className="mb-8">
                 <label htmlFor="anfrage-message" className={BESCHRIFTUNG_KLASSE}>Ihre Nachricht</label>
@@ -1405,7 +1441,8 @@ const Consultation = () => (
              <div className="border-t border-black mt-24 pt-12">
                 <h2 className="font-display text-big font-bold leading-none uppercase mb-4">Anfrage</h2>
                 <p className="font-sans text-lg text-gray-700 max-w-md mb-12 text-pretty">
-                    Schreiben Sie uns, worum es geht. Sie brauchen kein Mailprogramm dafür.
+                    Schreiben Sie uns, worum es geht. Sie brauchen kein Mailprogramm dafür, und wir antworten
+                    innerhalb von zwei Werktagen.
                 </p>
                 <Anfrageformular />
              </div>
@@ -1467,7 +1504,11 @@ export const AppContent = () => {
                     <Route path="/product/:id" element={<PageTransition><ProductDetail /></PageTransition>} />
                     <Route path="/checkout" element={<PageTransition><Checkout /></PageTransition>} />
                     <Route path="/confirmation" element={<PageTransition><Confirmation /></PageTransition>} />
-                    <Route path="/beratung" element={<PageTransition><Consultation /></PageTransition>} />
+                    {/* /beratung und /kontakt zeigten dieselbe Seite: doppelter Inhalt, und im
+                        Menue zwei Eintraege fuer denselben Ort. /kontakt ist jetzt die eine
+                        Adresse. Die 301-Weiterleitung fuer Suchmaschinen steht in vercel.json;
+                        diese hier faengt Aufrufe ab, die innerhalb der App entstehen. */}
+                    <Route path="/beratung" element={<Navigate to="/kontakt" replace />} />
                     <Route path="/kontakt" element={<PageTransition><Consultation /></PageTransition>} />
                     
                     {/* Legal Routes */}
