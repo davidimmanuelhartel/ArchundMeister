@@ -177,8 +177,7 @@ ${Object.entries(WISSEN_TEXTS)
 
 - [Startseite](${SITE_URL}/): Konzept, Philosophie und Kollektion
 - [Kollektion](${SITE_URL}/shop): alle Möbelstücke
-- [Beratung](${SITE_URL}/beratung): Sonderanfertigungen und individuelle Maße
-- [Kontakt](${SITE_URL}/kontakt): Atelier in Dresden
+- [Kontakt](${SITE_URL}/kontakt): Anfrage, Holzmuster, Sonderanfertigungen und individuelle Maße, Atelier in Dresden
 - [AGB](${SITE_URL}/agb): Vertragsbedingungen
 - [Widerrufsbelehrung](${SITE_URL}/widerruf): Widerrufsrecht und Formular
 - [Versand & Retouren](${SITE_URL}/versand): Lieferung und Rücksendung

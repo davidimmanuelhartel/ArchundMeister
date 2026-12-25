@@ -155,16 +155,12 @@ const STATIC_SEO: Record<string, Omit<SeoData, 'canonical' | 'image'> & { image?
       },
     ],
   },
-  '/beratung': {
-    title: 'Beratung & Sonderanfertigung | Architekt & Meister',
-    description:
-      'Sprechen Sie mit uns über Ihr Möbelstück: individuelle Maße, Holzart und Sonderanfertigungen. Beratung im Atelier in Dresden oder digital.',
-    jsonLd: [{ '@type': 'ContactPage', url: `${SITE_URL}/beratung`, about: { '@id': `${SITE_URL}/#business` } }],
-  },
+  // /beratung ist auf /kontakt zusammengefuehrt (301 in vercel.json). Die Begriffe der alten
+  // Seite stehen deshalb hier, damit sie nicht verloren gehen.
   '/kontakt': {
-    title: 'Kontakt – Atelier in Dresden | Architekt & Meister',
+    title: 'Kontakt & Beratung – Atelier in Dresden | Architekt & Meister',
     description:
-      'Kontakt zu Architekt & Meister: Buchenstraße 20, 01097 Dresden. Telefonisch unter +49 151 22807682 oder per E-Mail.',
+      'Anfrage, Holzmuster, Sonderanfertigung oder individuelle Maße: Buchenstraße 20, 01097 Dresden, +49 151 22807682. Wir antworten innerhalb von zwei Werktagen.',
     jsonLd: [{ '@type': 'ContactPage', url: `${SITE_URL}/kontakt`, about: { '@id': `${SITE_URL}/#business` } }],
   },
   '/impressum': {
@@ -207,7 +203,6 @@ const STATIC_SEO: Record<string, Omit<SeoData, 'canonical' | 'image'> & { image?
 export const INDEXABLE_ROUTES: string[] = [
   '/',
   '/shop',
-  '/beratung',
   '/kontakt',
   '/impressum',
   '/datenschutz',

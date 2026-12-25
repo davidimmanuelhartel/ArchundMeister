@@ -4,5 +4,8 @@
   "devCommand": "npm run dev",
   "installCommand": "npm install",
   "framework": "vite",
-  "trailingSlash": false
+  "trailingSlash": false,
+  "redirects": [
+    { "source": "/beratung", "destination": "/kontakt", "permanent": true }
+  ]
 }
