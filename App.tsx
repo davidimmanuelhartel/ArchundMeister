@@ -6,7 +6,7 @@ import { PRODUCTS, LEGAL_TEXTS, WISSEN_TEXTS, FAQ } from './data';
 import { useSeo } from './useSeo';
 import { Picture, imageInfo } from './Picture';
 import { Product, OrderForm, WoodOption } from './types';
-import { motion, useScroll, useTransform, AnimatePresence, useSpring, useMotionValue, MotionConfig } from 'framer-motion';
+import { motion, useScroll, useTransform, AnimatePresence, MotionValue, useSpring, useMotionValue, MotionConfig } from 'framer-motion';
 import { Analytics } from '@vercel/analytics/react';
 
 // --- Utilities ---
@@ -246,22 +246,33 @@ const FullscreenMenu = ({ isOpen, close }: { isOpen: boolean, close: () => void 
   );
 };
 
-const Hero = () => {
-  const { scrollY } = useScroll();
-  const y = useTransform(scrollY, [0, 600], [0, 120]);
-  const opacity = useTransform(scrollY, [0, 600], [1, 0]);
-  // Parallaxe nur im zweispaltigen Layout (ab lg) und ohne "Bewegung reduzieren": darunter steht das
-  // Video zwischen Überschrift und Text und würde beim Scrollen über den Text gleiten.
-  // Erst nach dem Mount gesetzt, damit das vorgerenderte HTML beim Hydrieren passt.
-  const [parallax, setParallax] = useState(false);
+// Darf sich beim Scrollen etwas bewegen? MotionConfig reducedMotion greift nicht bei Werten, die am
+// Scrollstand haengen, deshalb hier eigens abgefragt. Startet mit false und wird erst nach dem Mount
+// gesetzt, damit das vorgerenderte HTML beim Hydrieren passt.
+const useScrollBewegung = () => {
+  const [erlaubt, setErlaubt] = useState(false);
 
   useEffect(() => {
-    const query = window.matchMedia('(min-width: 1024px) and (prefers-reduced-motion: no-preference)');
-    const update = () => setParallax(query.matches);
+    const query = window.matchMedia('(prefers-reduced-motion: no-preference)');
+    const update = () => setErlaubt(query.matches);
     update();
     query.addEventListener('change', update);
     return () => query.removeEventListener('change', update);
   }, []);
+
+  return erlaubt;
+};
+
+const Hero = () => {
+  // Uebergang zum schwarzen Abschnitt: Der Hero bleibt beim Hinausscrollen zurueck und dunkelt leicht
+  // ab, "Das Konzept" schiebt sich darueber. Gemessen wird ab dem Moment, in dem die Unterkante des
+  // Heros ins Bild kommt. Auf dem Handy ist er hoeher als der Bildschirm; so bewegt sich nichts,
+  // solange noch gelesen wird. Was der Inhalt nach unten wandert, schneidet overflow-hidden ab.
+  const ref = useRef<HTMLElement>(null);
+  const bewegung = useScrollBewegung();
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['end end', 'end start'] });
+  const transform = useTransform(scrollYProgress, [0, 1], ['translateY(0vh)', 'translateY(40vh)']);
+  const schatten = useTransform(scrollYProgress, [0, 1], [0, 0.2]);
 
   const containerVariants = {
     hidden: { opacity: 1 },
@@ -286,10 +297,11 @@ const Hero = () => {
   const headline = words.join(' ');
 
   return (
-    <section className="relative min-h-[100svh] flex items-center px-6 pt-28 pb-16 lg:pb-12 overflow-hidden bg-am-offwhite">
+    <section ref={ref} className="relative min-h-[100svh] flex items-center px-6 pt-28 pb-16 lg:pb-12 overflow-hidden bg-am-offwhite">
       {/* Handy und Tablet hochkant: Überschrift, Video, Text untereinander. Ab lg zwei Spalten im Raster der
           Kopfzeile (gleicher Rand wie Logo und Menü): links oben die Überschrift, links unten der Text, rechts das
           Video. Maße und Schriftgröße stehen in index.css (.hero-raster). */}
+      <motion.div style={bewegung ? { transform } : undefined} className="w-full">
       <div className="hero-raster w-full grid grid-cols-1 gap-y-10 lg:grid-cols-[5fr_7fr] lg:grid-rows-[auto_1fr_auto] lg:gap-x-12 lg:gap-y-0">
         <div className="lg:row-start-1">
             {/* The headline is split into per-word elements for the reveal animation, which
@@ -318,14 +330,11 @@ const Hero = () => {
             </h1>
         </div>
 
-        <motion.div
-            style={parallax ? { y, opacity } : undefined}
-            className="lg:col-start-2 lg:row-start-1 lg:row-span-3 lg:self-start"
-        >
+        <div className="lg:col-start-2 lg:row-start-1 lg:row-span-3 lg:self-start">
             <div className="hero-video relative aspect-[3/2] w-full overflow-hidden bg-am-gray">
                 <HeroVideo />
             </div>
-        </motion.div>
+        </div>
 
         <div className="hero-text lg:row-start-3 lg:self-end">
             <motion.p
@@ -349,6 +358,12 @@ const Hero = () => {
             </motion.p>
         </div>
       </div>
+      </motion.div>
+      <motion.div
+        aria-hidden="true"
+        style={{ opacity: bewegung ? schatten : 0 }}
+        className="absolute inset-0 bg-am-black pointer-events-none"
+      />
     </section>
   );
 };
@@ -432,6 +447,38 @@ const Werkstatt = () => (
   </section>
 );
 
+// Uebergang vom schwarzen Abschnitt zur Kollektion: Helle Latten wachsen von unten nach oben ueber die
+// Schwarzflaeche, dazwischen bleiben immer schmalere schwarze Fugen, wie beim Lattenrost des Betts.
+// Liegt ueber den letzten 45 vh des schwarzen Abschnitts und braucht deshalb keinen zusaetzlichen
+// Scrollweg. Ohne Skript und bei "Bewegung reduzieren" bleibt die gerade Kante.
+const LATTEN = 8;
+
+const Latte: React.FC<{ fortschritt: MotionValue<number>, vonUnten: number }> = ({ fortschritt, vonUnten }) => {
+  const start = (vonUnten / (LATTEN - 1)) * 0.55;
+  const transform = useTransform(fortschritt, [start, start + 0.45], ['scaleY(0)', 'scaleY(1)']);
+  return (
+    // Oben und unten je 1 px Ueberstand: Skalierte Kanten werden geglaettet, sonst steht zwischen den
+    // Latten und an der Kante zur Kollektion eine graue Haarlinie.
+    <motion.div
+      style={{ transform, bottom: `calc(${(vonUnten * 100) / LATTEN}% - 1px)`, height: `calc(${100 / LATTEN}% + 2px)` }}
+      className="absolute inset-x-0 origin-bottom bg-am-offwhite"
+    />
+  );
+};
+
+const LattenUebergang = () => {
+  const ref = useRef<HTMLDivElement>(null);
+  const bewegung = useScrollBewegung();
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['end end', 'end 0.4'] });
+  return (
+    <div ref={ref} aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[45vh] pointer-events-none">
+      {bewegung && Array.from({ length: LATTEN }, (_, i) => (
+        <Latte key={i} fortschritt={scrollYProgress} vonUnten={i} />
+      ))}
+    </div>
+  );
+};
+
 const HorizontalPhilosophy = () => {
     const targetRef = useRef<HTMLDivElement>(null);
     const ausschnittRef = useRef<HTMLDivElement>(null);
@@ -504,6 +551,7 @@ const HorizontalPhilosophy = () => {
   
           </motion.div>
         </div>
+        <LattenUebergang />
       </section>
     );
 };
