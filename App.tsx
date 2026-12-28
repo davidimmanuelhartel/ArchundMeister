@@ -1264,6 +1264,14 @@ const Anfrageformular = () => {
     const [sendet, setSendet] = useState(false);
     const [fertig, setFertig] = useState(false);
     const [fehler, setFehler] = useState<string | null>(null);
+    const { search } = useLocation();
+
+    // Ein Link kann das Anliegen mitgeben (?anliegen=muster). Erst nach dem Laden setzen:
+    // das vorgerenderte HTML kennt die Adresszeile nicht, ein anderer Startwert braeche die Hydrierung.
+    useEffect(() => {
+        const wahl = new URLSearchParams(search).get('anliegen');
+        if (ANLIEGEN.some((a) => a.id === wahl)) setAnliegen(wahl!);
+    }, [search]);
 
     const senden = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
