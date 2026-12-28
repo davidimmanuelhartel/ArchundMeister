@@ -334,7 +334,7 @@ const Hero = () => {
                 transition={{ delay: 1.2, duration: 0.8 }}
                 className="font-sans font-normal text-base max-w-md leading-relaxed text-pretty text-gray-600"
             >
-                Niclas Schlötke entwirft unsere Möbel als Architekt. Lukas Westphalen baut sie als Schreinermeister
+                Niclas entwirft unsere Möbel als Architekt. Lukas baut sie als Schreinermeister
                 in Dresden aus Massivholz.
             </motion.p>
 
@@ -434,13 +434,35 @@ const Werkstatt = () => (
 
 const HorizontalPhilosophy = () => {
     const targetRef = useRef<HTMLDivElement>(null);
+    const ausschnittRef = useRef<HTMLDivElement>(null);
+    const spurRef = useRef<HTMLDivElement>(null);
+    const [weg, setWeg] = useState(0);
     const { scrollYProgress } = useScroll({ target: targetRef });
-    const x = useTransform(scrollYProgress, [0, 1], ["0%", "-60%"]);
-  
+    const x = useTransform(scrollYProgress, [0, 1], [0, -weg]);
+
+    // Der Weg wird gemessen, nicht geschaetzt. Vorher stand hier fest -60 % der Spurbreite.
+    // Das kann nur bei einer einzigen Bildschirmbreite stimmen: Die Karten rechnen in vw
+    // (85vw auf dem Handy, 40/60vw ab md), der Ausschnitt waechst aber nicht proportional
+    // dazu, weil Luecken und Seitenrand feste Pixel sind. Gemessen bei 375 px blieben so
+    // 212 px der letzten Karte ausserhalb des Bildes, bei 2560 px lief sie 320 px zu weit.
+    // Richtig ist die Breite der Spur minus die des Ausschnitts; der ResizeObserver haelt
+    // den Wert bei Drehung, Fensteraenderung und neuem Inhalt nach.
+    useEffect(() => {
+        const spur = spurRef.current;
+        const ausschnitt = ausschnittRef.current;
+        if (!spur || !ausschnitt) return;
+        const messen = () => setWeg(Math.max(0, spur.scrollWidth - ausschnitt.clientWidth));
+        messen();
+        const beobachter = new ResizeObserver(messen);
+        beobachter.observe(spur);
+        beobachter.observe(ausschnitt);
+        return () => beobachter.disconnect();
+    }, []);
+
     return (
       <section ref={targetRef} className="relative h-[300vh] bg-am-black text-white">
-        <div className="sticky top-0 h-screen flex items-center overflow-hidden">
-          <motion.div style={{ x }} className="flex gap-12 md:gap-24 px-6 md:px-24 w-max">
+        <div ref={ausschnittRef} className="sticky top-0 h-screen flex items-center overflow-hidden">
+          <motion.div ref={spurRef} style={{ x }} className="flex gap-12 md:gap-24 px-6 md:px-24 w-max">
             
             {/* Intro Card */}
             <div className="w-[85vw] md:w-[40vw] flex flex-col justify-center">
