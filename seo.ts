@@ -1,4 +1,4 @@
-import { PRODUCTS, FAQ, WISSEN_TEXTS } from './data';
+import { PRODUCTS, FAQ, WISSEN_TEXTS, FAKTEN, FAKTEN_STAND } from './data';
 
 export const SITE_URL = 'https://architektundmeister.de';
 export const SITE_NAME = 'Architekt & Meister';
@@ -54,7 +54,8 @@ const businessNode: Record<string, unknown> = {
   ],
   areaServed: [
     { '@type': 'Country', name: 'Deutschland' },
-    { '@type': 'Country', name: 'Österreich' },
+    // Die Website nennt „Deutschland, EU und Schweiz“; hier stand nur Österreich.
+    { '@type': 'AdministrativeArea', name: 'Europäische Union' },
     { '@type': 'Country', name: 'Schweiz' },
   ],
   sameAs: [
@@ -163,6 +164,29 @@ const STATIC_SEO: Record<string, Omit<SeoData, 'canonical' | 'image'> & { image?
       'Kostenlose Holzmuster, Sonderanfertigung oder individuelle Maße: Buchenstraße 20, 01097 Dresden, +49 151 22807682. Wir antworten innerhalb von zwei Werktagen.',
     jsonLd: [{ '@type': 'ContactPage', url: `${SITE_URL}/kontakt`, about: { '@id': `${SITE_URL}/#business` } }],
   },
+  '/fakten': {
+    title: 'Zahlen und Fakten | Architekt & Meister',
+    description:
+      'Architekt & Meister, Möbelmanufaktur in Dresden: Adresse, Maße, Holzarten, Preis ab 1.699 €, Fertigungszeit und Liefergebiet auf einen Blick.',
+    jsonLd: [
+      {
+        '@type': 'AboutPage',
+        '@id': `${SITE_URL}/fakten#page`,
+        name: FAKTEN.title,
+        url: `${SITE_URL}/fakten`,
+        inLanguage: 'de-DE',
+        dateModified: FAKTEN_STAND,
+        isPartOf: { '@id': `${SITE_URL}/#website` },
+        mainEntity: { '@id': `${SITE_URL}/#business` },
+      },
+      businessNode,
+    ],
+  },
+  '/uebersicht': {
+    title: 'Alle Seiten | Architekt & Meister',
+    description:
+      'Alle Seiten von Architekt & Meister: das Echtholz Bett, Ratgeber zu Holz und Bauweise, Kontakt, Versand und Rechtliches.',
+  },
   '/impressum': {
     title: 'Impressum | Architekt & Meister',
     description: 'Impressum und Anbieterkennzeichnung von Architekt & Meister, Dresden.',
@@ -204,6 +228,8 @@ export const INDEXABLE_ROUTES: string[] = [
   '/',
   '/shop',
   '/kontakt',
+  '/fakten',
+  '/uebersicht',
   '/impressum',
   '/datenschutz',
   '/agb',

@@ -2,7 +2,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { Menu, X, ArrowRight, ArrowUpRight, CheckCircle } from 'lucide-react';
-import { PRODUCTS, LEGAL_TEXTS, WISSEN_TEXTS, FAQ } from './data';
+import { PRODUCTS, LEGAL_TEXTS, WISSEN_TEXTS, FAQ, FAKTEN, FAKTEN_STAND, UEBERSICHT } from './data';
 import { useSeo } from './useSeo';
 import { Picture, imageInfo } from './Picture';
 import { Product, OrderForm, WoodOption } from './types';
@@ -1171,12 +1171,23 @@ const Footer = () => {
                                 <li className="mb-2"><Link to="/impressum" className="hover:text-white">Impressum</Link></li>
                                 <li className="mb-2"><Link to="/datenschutz" className="hover:text-white">Datenschutz</Link></li>
                                 <li className="mb-2"><Link to="/agb" className="hover:text-white">AGB</Link></li>
+                                <li className="mb-2"><Link to="/widerruf" className="hover:text-white">Widerruf</Link></li>
+                                <li className="mb-2"><Link to="/versand" className="hover:text-white">Versand</Link></li>
                             </ul>
+                            <div>
                             <ul>
                                 <li className="text-white uppercase mb-4">Social</li>
                                 <li className="mb-2"><a href="https://www.instagram.com/architekt.meister/" target="_blank" rel="noopener noreferrer" className="hover:text-white">Instagram</a></li>
                                 <li className="mb-2"><a href="https://de.pinterest.com/architektundmeister/" target="_blank" rel="noopener noreferrer" className="hover:text-white">Pinterest</a></li>
                             </ul>
+                            {/* Das Menue steht erst nach dem Oeffnen im HTML. Diese Links sind der
+                                Weg, auf dem Crawler die Textseiten finden (ueber /uebersicht). */}
+                            <ul className="mt-8">
+                                <li className="text-white uppercase mb-4">Website</li>
+                                <li className="mb-2"><Link to="/uebersicht" className="hover:text-white">Alle Seiten</Link></li>
+                                <li className="mb-2"><Link to="/fakten" className="hover:text-white">Zahlen und Fakten</Link></li>
+                            </ul>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -1226,6 +1237,77 @@ const Confirmation = () => {
     );
   };
 
+const TEXTLINK_KLASSE = 'underline underline-offset-4 decoration-gray-400 hover:decoration-am-black hover:text-am-black transition-colors';
+
+/** Fliesstext mit Verweisen in der Form [Linktext](/pfad). Interne Pfade laufen ueber Link. */
+const TextMitLinks = ({ text }: { text: string }) => (
+    <>
+        {text.split(/(\[[^\]]+\]\([^)]+\))/).map((teil, i) => {
+            const treffer = teil.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
+            if (!treffer) return teil;
+            const [, name, ziel] = treffer;
+            return ziel.startsWith('/')
+                ? <Link key={i} to={ziel} className={TEXTLINK_KLASSE}>{name}</Link>
+                : <a key={i} href={ziel} className={`${TEXTLINK_KLASSE} break-words`}>{name}</a>;
+        })}
+    </>
+);
+
+// Kopf und Satzspiegel wie WissenPage, damit die Textseiten zusammengehoeren.
+const SeitenKopf = ({ title, lead }: { title: string, lead?: string }) => (
+    <>
+        <h1 className="font-display text-3xl sm:text-5xl lg:text-6xl font-bold leading-[1.05] uppercase text-balance break-words">{title}</h1>
+        {lead && <p className="font-mono text-base sm:text-lg text-gray-500 mt-6 max-w-[48ch] text-pretty">{lead}</p>}
+    </>
+);
+
+const FaktenPage = () => (
+    <div className="pt-32 pb-24 px-6 bg-white min-h-screen">
+        <div className="container mx-auto max-w-3xl">
+            <SeitenKopf title={FAKTEN.title} lead={FAKTEN.lead} />
+            {FAKTEN.gruppen.map((gruppe) => (
+                <section key={gruppe.titel} className="mt-12 pt-12 border-t border-gray-300">
+                    <h2 className="font-display text-xl font-bold uppercase tracking-wider text-black mb-6">{gruppe.titel}</h2>
+                    <dl className="space-y-4">
+                        {gruppe.zeilen.map(([name, wert]) => (
+                            <div key={name} className="sm:grid sm:grid-cols-[10rem_1fr] sm:gap-x-6 sm:items-baseline">
+                                <dt className="font-mono text-sm text-gray-500">{name}</dt>
+                                <dd className="text-lg leading-relaxed text-gray-600"><TextMitLinks text={wert} /></dd>
+                            </div>
+                        ))}
+                    </dl>
+                </section>
+            ))}
+            <p className="font-mono text-sm text-gray-500 mt-12 pt-8 border-t border-gray-300">
+                Stand: <time dateTime={FAKTEN_STAND}>{FAKTEN_STAND.split('-').reverse().join('.')}</time>
+            </p>
+        </div>
+    </div>
+);
+
+const UebersichtPage = () => (
+    <div className="pt-32 pb-24 px-6 bg-white min-h-screen">
+        <div className="container mx-auto max-w-3xl">
+            <SeitenKopf title="Alle Seiten" />
+            <div className="mt-12 pt-12 border-t border-gray-300 grid sm:grid-cols-2 gap-x-12 gap-y-12">
+                {UEBERSICHT.map((gruppe) => (
+                    <section key={gruppe.titel}>
+                        <h2 className="font-display text-xl font-bold uppercase tracking-wider text-black mb-2">{gruppe.titel}</h2>
+                        <ul>
+                            {gruppe.links.map((link) => (
+                                <li key={link.pfad}>
+                                    {/* py-2: Tippflaeche 44px bei 28px Zeilenhoehe */}
+                                    <Link to={link.pfad} className={`inline-block py-2 text-lg text-gray-600 ${TEXTLINK_KLASSE}`}>{link.name}</Link>
+                                </li>
+                            ))}
+                        </ul>
+                    </section>
+                ))}
+            </div>
+        </div>
+    </div>
+);
+
 /**
  * Textseite. Bewusst NICHT LegalPage wiederverwendet: deren H1 steht fest auf
  * text-6xl, was bei kurzen Titeln ("AGB") passt, bei "Holzverbindungen statt
@@ -1239,12 +1321,7 @@ const WissenPage = ({ slug }: { slug: keyof typeof WISSEN_TEXTS }) => {
     return (
       <div className="pt-32 pb-24 px-6 bg-white min-h-screen">
         <div className="container mx-auto max-w-3xl">
-          <h1 className="font-display text-3xl sm:text-5xl lg:text-6xl font-bold leading-[1.05] uppercase text-balance break-words">
-            {data.title}
-          </h1>
-          <p className="font-mono text-base sm:text-lg text-gray-500 mt-6 max-w-[48ch] text-pretty">
-            {data.lead}
-          </p>
+          <SeitenKopf title={data.title} lead={data.lead} />
 
           <div className="mt-12 pt-12 border-t border-gray-300 max-w-[58ch]">
             {data.content.trim().split('\n').map((line, i) => {
@@ -1259,7 +1336,7 @@ const WissenPage = ({ slug }: { slug: keyof typeof WISSEN_TEXTS }) => {
               }
               return (
                 <p key={i} className="text-lg leading-relaxed text-gray-600 mb-4">
-                  {text}
+                  <TextMitLinks text={text} />
                 </p>
               );
             })}
@@ -1603,6 +1680,8 @@ export const AppContent = () => {
                     <Route path="/wissen/bett-ohne-kopfteil" element={<PageTransition><WissenPage slug="bett-ohne-kopfteil" /></PageTransition>} />
                     <Route path="/wissen/fichte-oder-eiche" element={<PageTransition><WissenPage slug="fichte-oder-eiche" /></PageTransition>} />
                     <Route path="/wissen/massivholz-aus-dresden" element={<PageTransition><WissenPage slug="massivholz-aus-dresden" /></PageTransition>} />
+                    <Route path="/fakten" element={<PageTransition><FaktenPage /></PageTransition>} />
+                    <Route path="/uebersicht" element={<PageTransition><UebersichtPage /></PageTransition>} />
                     <Route path="/impressum" element={<PageTransition><LegalPage type="imprint" /></PageTransition>} />
                     <Route path="/agb" element={<PageTransition><LegalPage type="terms" /></PageTransition>} />
                     <Route path="/datenschutz" element={<PageTransition><LegalPage type="privacy" /></PageTransition>} />
