@@ -18,6 +18,7 @@ export const PRODUCTS: Product[] = [
     id: 'bett-001',
     name: 'Echtholz Bett',
     price: 1699.00,
+    priceNote: 'Preis ohne Matratze.',
     tagline: 'Schlafende Architektur.',
     // Der erste Absatz steht auch in der Meta-Beschreibung und im Produkt-Schema (seo.ts)
     description: 'Ein Massivholzbett aus deutscher Fichte oder Eiche, von Hand gebaut in Dresden.\n\nDrei Paar Doppelwangen tragen es, gefügt mit Holzverbindungen ohne Metall.',
@@ -100,6 +101,11 @@ export const FAQ: FaqItem[] = [
     question: 'Welche Maße sind möglich?',
     answer:
       'Das Bett gibt es in 140, 160 oder 180 cm Breite, jeweils 200 cm lang und 22,5 cm hoch. Andere Maße bauen wir als Sonderanfertigung nach Absprache.',
+  },
+  {
+    question: 'Ist eine Matratze dabei?',
+    answer:
+      'Nein, der Preis gilt für das Bett allein. Eine Matratze in Ihrer Breite × 200\u00a0cm liegt direkt auf den Latten, einen Lattenrost brauchen Sie nicht. Zwischen den Latten liegen knapp 8\u00a0cm Luft. Manche Hersteller geben für ihre Garantie einen kleineren Abstand vor. Bitte prüfen Sie das bei Ihrer Matratze.',
   },
   {
     question: 'Gibt es ein Rückgaberecht?',
