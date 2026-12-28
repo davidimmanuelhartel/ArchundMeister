@@ -274,6 +274,24 @@ const Hero = () => {
   const transform = useTransform(scrollYProgress, [0, 1], ['translateY(0vh) scale(1)', 'translateY(88vh) scale(0.72)']);
   const schatten = useTransform(scrollYProgress, [0, 1], [0, 0.35]);
 
+  // Kopfschutz: Ist der Hero hoeher als das Fenster, stuende die Ueberschrift beim Ueberdecken unter
+  // dem Logo. Ein Streifen in Tafelfarbe blendet Schrift dort aus. Er liegt unter dem Video, das Bett
+  // bleibt frei. Er steckt in der Tafel und schrumpft mit, deshalb wird die Fensteroberkante hier in
+  // Tafelmasse umgerechnet (Umkehrung von "transform" oben, Werte 0.88 und 0.72 gemeinsam aendern).
+  const rasterRef = useRef<HTMLDivElement>(null);
+  const { scrollY } = useScroll();
+  const kopfschutz = useTransform(scrollY, (scroll) => {
+    const tafel = ref.current;
+    const raster = rasterRef.current;
+    if (!tafel || !raster) return 'translateY(-400px)'; // vor dem Mount ausserhalb der Tafel
+    const fenster = window.innerHeight;
+    const hoehe = tafel.offsetHeight;
+    const p = bewegung ? Math.min(1, Math.max(0, (scroll - hoehe + fenster) / fenster)) : 0;
+    const ursprung = hoehe - fenster / 2;
+    const oben = (scroll - p * 0.88 * fenster - ursprung) / (1 - 0.28 * p) + ursprung;
+    return `translateY(${oben - raster.offsetTop}px)`;
+  });
+
   const containerVariants = {
     hidden: { opacity: 1 },
     visible: {
@@ -300,12 +318,12 @@ const Hero = () => {
     <section ref={ref} className="relative overflow-hidden bg-am-black">
       <motion.div
         style={bewegung ? { transform, transformOrigin: '50% calc(100% - 50vh)' } : undefined}
-        className="relative min-h-[100svh] flex items-center px-6 pt-28 pb-16 lg:pb-12 bg-am-offwhite"
+        className="relative overflow-hidden min-h-[100svh] flex items-center px-6 pt-28 pb-16 lg:pb-12 bg-am-offwhite"
       >
       {/* Handy und Tablet hochkant: Überschrift, Video, Text untereinander. Ab lg zwei Spalten im Raster der
           Kopfzeile (gleicher Rand wie Logo und Menü): links oben die Überschrift, links unten der Text, rechts das
           Video. Maße und Schriftgröße stehen in index.css (.hero-raster). */}
-      <div className="hero-raster w-full grid grid-cols-1 gap-y-10 lg:grid-cols-[5fr_7fr] lg:grid-rows-[auto_1fr_auto] lg:gap-x-12 lg:gap-y-0">
+      <div ref={rasterRef} className="hero-raster relative w-full grid grid-cols-1 gap-y-10 lg:grid-cols-[5fr_7fr] lg:grid-rows-[auto_1fr_auto] lg:gap-x-12 lg:gap-y-0">
         <div className="lg:row-start-1">
             {/* The headline is split into per-word elements for the reveal animation, which
                 strips the spaces between words from the DOM. The sr-only copy keeps the
@@ -333,7 +351,7 @@ const Hero = () => {
             </h1>
         </div>
 
-        <div className="lg:col-start-2 lg:row-start-1 lg:row-span-3 lg:self-start">
+        <div className="relative z-20 lg:col-start-2 lg:row-start-1 lg:row-span-3 lg:self-start">
             <div className="hero-video relative aspect-[3/2] w-full overflow-hidden bg-am-gray">
                 <HeroVideo />
             </div>
@@ -360,11 +378,16 @@ const Hero = () => {
                 Bis zum Beginn der Fertigung können Sie kostenfrei stornieren.
             </motion.p>
         </div>
+        <motion.div
+          aria-hidden="true"
+          style={{ transform: kopfschutz }}
+          className="absolute -inset-x-6 -top-40 h-64 z-10 bg-gradient-to-b from-am-offwhite from-[87%] to-am-offwhite/0 pointer-events-none"
+        />
       </div>
       <motion.div
         aria-hidden="true"
         style={{ opacity: bewegung ? schatten : 0 }}
-        className="absolute inset-0 bg-am-black pointer-events-none"
+        className="absolute inset-0 z-30 bg-am-black pointer-events-none"
       />
       </motion.div>
     </section>
