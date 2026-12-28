@@ -1252,22 +1252,15 @@ const BESCHRIFTUNG_KLASSE = 'block font-mono text-sm uppercase text-gray-500 mb-
 
 const Anfrageformular = () => {
     const [anliegen, setAnliegen] = useState<string>('frage');
-    // Wer von „Muster anfordern“ kommt, soll das Anliegen nicht noch einmal suchen muessen.
-    // Bewusst in useEffect und nicht im useState-Initialisierer: /kontakt wird vorgerendert,
-    // und ein vom Server abweichender Anfangswert erzeugt einen Hydrierungsfehler. Genau den
-    // hat der Checkout mit ?holz= und ?breite= (React #418, siehe CLAUDE.md); der wird hier
-    // nicht wiederholt. Ein unbekannter Wert aus der Adresse wird verworfen.
-    useEffect(() => {
-        const wunsch = new URLSearchParams(window.location.search).get('anliegen');
-        if (wunsch && ANLIEGEN.some((a) => a.id === wunsch)) setAnliegen(wunsch);
-    }, []);
     const [sendet, setSendet] = useState(false);
     const [fertig, setFertig] = useState(false);
     const [fehler, setFehler] = useState<string | null>(null);
     const { search } = useLocation();
 
     // Ein Link kann das Anliegen mitgeben (?anliegen=muster). Erst nach dem Laden setzen:
-    // das vorgerenderte HTML kennt die Adresszeile nicht, ein anderer Startwert braeche die Hydrierung.
+    // das vorgerenderte HTML kennt die Adresszeile nicht, ein anderer Startwert braeche die
+    // Hydrierung — genau das passiert im Checkout mit ?holz= und ?breite= (React #418, siehe
+    // CLAUDE.md, Abschnitt Fallstricke). Ein unbekannter Wert aus der Adresse wird verworfen.
     useEffect(() => {
         const wahl = new URLSearchParams(search).get('anliegen');
         if (ANLIEGEN.some((a) => a.id === wahl)) setAnliegen(wahl!);
