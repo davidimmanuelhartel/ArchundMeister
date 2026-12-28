@@ -16,6 +16,8 @@ export interface Product {
   name: string;
   /** Grundpreis; mit Holzarten der Preis der ersten (Standard-)Holzart. */
   price: number;
+  /** Kurze Zeile unter dem Preis: was er nicht enthält. */
+  priceNote?: string;
   description: string;
   material: string;
   dimensions: string;

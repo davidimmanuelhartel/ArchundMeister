@@ -726,6 +726,7 @@ const ProductDetail = () => {
                             <p className="font-display text-3xl font-bold" aria-live="polite">{formatPreis(preis)}</p>
                             <span className="font-mono text-sm text-gray-500 whitespace-nowrap">zzgl. Versandkosten</span>
                         </div>
+                        {product.priceNote && <p className="font-mono text-sm text-gray-500 mt-1">{product.priceNote}</p>}
                     </div>
 
                     {product.woodOptions && holz && (
