@@ -125,7 +125,7 @@ export const FAQ: FaqItem[] = [
   {
     question: 'Wer steckt hinter Architekt & Meister?',
     answer:
-      'Niclas Schlötke entwirft die Möbel als Architekt, Lukas Westphalen baut sie als Schreinermeister in Dresden. Daher der Name: Architekt und Meister.',
+      'Niclas entwirft die Möbel als Architekt, Lukas baut sie als Schreinermeister in Dresden. Daher der Name: Architekt und Meister.',
   },
 ];
 
@@ -360,7 +360,7 @@ Fichte und Eiche stammen aus deutscher Forstwirtschaft und sind FSC-zertifiziert
       'Werkstatt in der Buchenstraße 20 in Dresden: Ein Architekt entwirft die Möbel, ein Schreinermeister baut sie. Auf Bestellung, in der Regel in 4 bis 6 Wochen.',
     content: `
 **Wer die Möbel macht**
-Niclas Schlötke entwirft sie als Architekt. Lukas Westphalen baut sie als Schreinermeister. Daher der Name. Der Entwurf kommt vor der Fertigung, nicht umgekehrt, und das ist der Grund, warum die Möbel aussehen, wie sie aussehen.
+Niclas entwirft sie als Architekt. Lukas baut sie als Schreinermeister. Daher der Name. Der Entwurf kommt vor der Fertigung, nicht umgekehrt, und das ist der Grund, warum die Möbel aussehen, wie sie aussehen.
 
 **Wo wir arbeiten**
 Das Atelier liegt in der Buchenstraße 20 in 01097 Dresden, in der Neustadt. Sie können vorbeikommen und das Holz anfassen, bevor Sie sich entscheiden. Wenn Ihnen das zu weit ist, beraten wir Sie digital.
