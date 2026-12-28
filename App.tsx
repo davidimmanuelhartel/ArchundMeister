@@ -1457,8 +1457,7 @@ const Consultation = () => (
              <div className="border-t border-black mt-24 pt-12">
                 <h2 className="font-display text-big font-bold leading-none uppercase mb-4">Anfrage</h2>
                 <p className="font-sans text-lg text-gray-700 max-w-md mb-12 text-pretty">
-                    Schreiben Sie uns, worum es geht. Sie brauchen kein Mailprogramm dafür, und wir antworten
-                    innerhalb von zwei Werktagen.
+                    Schreiben Sie uns, worum es geht. Wir antworten innerhalb von zwei Werktagen.
                 </p>
                 <Anfrageformular />
              </div>
