@@ -6,7 +6,7 @@ import { PRODUCTS, LEGAL_TEXTS, WISSEN_TEXTS, FAQ, FAKTEN, FAKTEN_STAND, UEBERSI
 import { useSeo } from './useSeo';
 import { Picture, imageInfo } from './Picture';
 import { Product, OrderForm, WoodOption } from './types';
-import { motion, useScroll, useTransform, AnimatePresence, MotionValue, useSpring, useMotionValue, MotionConfig } from 'framer-motion';
+import { motion, useScroll, useTransform, AnimatePresence, useSpring, useMotionValue, MotionConfig } from 'framer-motion';
 import { Analytics } from '@vercel/analytics/react';
 
 // --- Utilities ---
@@ -264,15 +264,15 @@ const useScrollBewegung = () => {
 };
 
 const Hero = () => {
-  // Uebergang zum schwarzen Abschnitt: Der Hero bleibt beim Hinausscrollen zurueck und dunkelt leicht
-  // ab, "Das Konzept" schiebt sich darueber. Gemessen wird ab dem Moment, in dem die Unterkante des
-  // Heros ins Bild kommt. Auf dem Handy ist er hoeher als der Bildschirm; so bewegt sich nichts,
-  // solange noch gelesen wird. Was der Inhalt nach unten wandert, schneidet overflow-hidden ab.
+  // Uebergang zum schwarzen Abschnitt: Der Hero ist eine helle Tafel auf schwarzem Grund. Sobald seine
+  // Unterkante im Bild ist, bleibt er fast stehen, wird kleiner und dunkler, und "Das Konzept" schiebt
+  // sich darueber. Auf dem Handy quer ist er hoeher als der Bildschirm; so bewegt sich nichts, solange
+  // noch gelesen wird. Der Ursprung liegt in der Mitte des letzten Bildschirms, nicht der ganzen Tafel.
   const ref = useRef<HTMLElement>(null);
   const bewegung = useScrollBewegung();
   const { scrollYProgress } = useScroll({ target: ref, offset: ['end end', 'end start'] });
-  const transform = useTransform(scrollYProgress, [0, 1], ['translateY(0vh)', 'translateY(40vh)']);
-  const schatten = useTransform(scrollYProgress, [0, 1], [0, 0.2]);
+  const transform = useTransform(scrollYProgress, [0, 1], ['translateY(0vh) scale(1)', 'translateY(88vh) scale(0.72)']);
+  const schatten = useTransform(scrollYProgress, [0, 1], [0, 0.35]);
 
   const containerVariants = {
     hidden: { opacity: 1 },
@@ -297,11 +297,14 @@ const Hero = () => {
   const headline = words.join(' ');
 
   return (
-    <section ref={ref} className="relative min-h-[100svh] flex items-center px-6 pt-28 pb-16 lg:pb-12 overflow-hidden bg-am-offwhite">
+    <section ref={ref} className="relative overflow-hidden bg-am-black">
+      <motion.div
+        style={bewegung ? { transform, transformOrigin: '50% calc(100% - 50vh)' } : undefined}
+        className="relative min-h-[100svh] flex items-center px-6 pt-28 pb-16 lg:pb-12 bg-am-offwhite"
+      >
       {/* Handy und Tablet hochkant: Überschrift, Video, Text untereinander. Ab lg zwei Spalten im Raster der
           Kopfzeile (gleicher Rand wie Logo und Menü): links oben die Überschrift, links unten der Text, rechts das
           Video. Maße und Schriftgröße stehen in index.css (.hero-raster). */}
-      <motion.div style={bewegung ? { transform } : undefined} className="w-full">
       <div className="hero-raster w-full grid grid-cols-1 gap-y-10 lg:grid-cols-[5fr_7fr] lg:grid-rows-[auto_1fr_auto] lg:gap-x-12 lg:gap-y-0">
         <div className="lg:row-start-1">
             {/* The headline is split into per-word elements for the reveal animation, which
@@ -358,12 +361,12 @@ const Hero = () => {
             </motion.p>
         </div>
       </div>
-      </motion.div>
       <motion.div
         aria-hidden="true"
         style={{ opacity: bewegung ? schatten : 0 }}
         className="absolute inset-0 bg-am-black pointer-events-none"
       />
+      </motion.div>
     </section>
   );
 };
@@ -447,36 +450,27 @@ const Werkstatt = () => (
   </section>
 );
 
-// Uebergang vom schwarzen Abschnitt zur Kollektion: Helle Latten wachsen von unten nach oben ueber die
-// Schwarzflaeche, dazwischen bleiben immer schmalere schwarze Fugen, wie beim Lattenrost des Betts.
-// Liegt ueber den letzten 45 vh des schwarzen Abschnitts und braucht deshalb keinen zusaetzlichen
-// Scrollweg. Ohne Skript und bei "Bewegung reduzieren" bleibt die gerade Kante.
-const LATTEN = 8;
+// Uebergang vom schwarzen Abschnitt zur Kollektion: Die Schwarzflaeche teilt sich ueber den ganzen
+// Bildschirm in waagerechte Latten, die von unten nach oben schmaler werden. Durch die Fugen sieht man
+// die Kollektion schon hochkommen, sie liegt unter dem Abschnitt.
+// Als clip-path der Flaeche selbst: So wird auch die Schrift mit zerteilt, und wo offen ist, gehen
+// Klicks an die Kollektion durch.
+const LATTEN = 9;
 
-const Latte: React.FC<{ fortschritt: MotionValue<number>, vonUnten: number }> = ({ fortschritt, vonUnten }) => {
-  const start = (vonUnten / (LATTEN - 1)) * 0.55;
-  const transform = useTransform(fortschritt, [start, start + 0.45], ['scaleY(0)', 'scaleY(1)']);
-  return (
-    // Oben und unten je 1 px Ueberstand: Skalierte Kanten werden geglaettet, sonst steht zwischen den
-    // Latten und an der Kante zur Kollektion eine graue Haarlinie.
-    <motion.div
-      style={{ transform, bottom: `calc(${(vonUnten * 100) / LATTEN}% - 1px)`, height: `calc(${100 / LATTEN}% + 2px)` }}
-      className="absolute inset-x-0 origin-bottom bg-am-offwhite"
-    />
-  );
-};
-
-const LattenUebergang = () => {
-  const ref = useRef<HTMLDivElement>(null);
-  const bewegung = useScrollBewegung();
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['end end', 'end 0.4'] });
-  return (
-    <div ref={ref} aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[45vh] pointer-events-none">
-      {bewegung && Array.from({ length: LATTEN }, (_, i) => (
-        <Latte key={i} fortschritt={scrollYProgress} vonUnten={i} />
-      ))}
-    </div>
-  );
+const lattenAusschnitt = (fortschritt: number) => {
+  if (fortschritt <= 0) return 'none';
+  const punkte: string[] = [];
+  for (let i = 0; i < LATTEN; i++) {
+    const vonUnten = (LATTEN - 1 - i) / (LATTEN - 1);
+    const t = Math.min(1, Math.max(0, (fortschritt - vonUnten * 0.45) / 0.55));
+    const rest = 1 - t * t * (3 - 2 * t);
+    if (rest < 0.005) continue;
+    const oben = (i * 100) / LATTEN;
+    // Noch geschlossene Latten ragen in die naechste hinein, sonst entsteht eine Haarlinie.
+    const unten = rest === 1 ? oben + 100 / LATTEN + 0.2 : oben + (rest * 100) / LATTEN;
+    punkte.push(`0% ${oben}%`, `100% ${oben}%`, `100% ${unten}%`, `0% ${unten}%`);
+  }
+  return punkte.length ? `polygon(${punkte.join(', ')})` : 'inset(100%)';
 };
 
 const HorizontalPhilosophy = () => {
@@ -485,7 +479,12 @@ const HorizontalPhilosophy = () => {
     const spurRef = useRef<HTMLDivElement>(null);
     const [weg, setWeg] = useState(0);
     const { scrollYProgress } = useScroll({ target: targetRef });
-    const x = useTransform(scrollYProgress, [0, 1], [0, -weg]);
+    // Mit Bewegung ist der Abschnitt 400 statt 300 vh hoch und ragt um 100 vh ueber die Kollektion. Sie
+    // steht dadurch an derselben Stelle wie ohne, es springt also nichts, wenn "bewegung" nach dem Mount
+    // umschaltet. Der Weg: 0 bis 0.6 waagerechter Lauf, kurz stehen, ab 0.66 oeffnen sich die Latten.
+    const bewegung = useScrollBewegung();
+    const x = useTransform(scrollYProgress, [0, bewegung ? 0.6 : 1], [0, -weg]);
+    const clipPath = useTransform(scrollYProgress, (p) => lattenAusschnitt((p - 0.66) / 0.33));
 
     // Der Weg wird gemessen, nicht geschaetzt. Vorher stand hier fest -60 % der Spurbreite.
     // Das kann nur bei einer einzigen Bildschirmbreite stimmen: Die Karten rechnen in vw
@@ -507,8 +506,15 @@ const HorizontalPhilosophy = () => {
     }, []);
 
     return (
-      <section ref={targetRef} className="relative h-[300vh] bg-am-black text-white">
-        <div ref={ausschnittRef} className="sticky top-0 h-screen flex items-center overflow-hidden">
+      <section
+        ref={targetRef}
+        className={`relative z-10 text-white pointer-events-none ${bewegung ? 'h-[400vh] -mb-[100vh]' : 'h-[300vh]'}`}
+      >
+        <motion.div
+          ref={ausschnittRef}
+          style={bewegung ? { clipPath } : undefined}
+          className="sticky top-0 h-screen flex items-center overflow-hidden bg-am-black pointer-events-auto"
+        >
           <motion.div ref={spurRef} style={{ x }} className="flex gap-12 md:gap-24 px-6 md:px-24 w-max">
             
             {/* Intro Card */}
@@ -550,8 +556,7 @@ const HorizontalPhilosophy = () => {
             </div>
   
           </motion.div>
-        </div>
-        <LattenUebergang />
+        </motion.div>
       </section>
     );
 };
