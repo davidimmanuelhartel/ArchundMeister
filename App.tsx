@@ -736,7 +736,7 @@ const ProductDetail = () => {
                                 keine davon in der Hand. */}
                             <p className="font-mono text-sm text-gray-500 mt-4 text-pretty">
                                 Holzmuster gibt es kostenlos:{' '}
-                                <Link to="/kontakt" className="border-b border-gray-500 hover:text-am-black hover:border-am-black transition-colors">Muster anfordern</Link>
+                                <Link to="/kontakt?anliegen=muster" className="border-b border-gray-500 hover:text-am-black hover:border-am-black transition-colors">Muster anfordern</Link>
                             </p>
                         </div>
                     )}
@@ -782,7 +782,7 @@ const ProductDetail = () => {
                         eine Zeile unter dem Knopf, nicht daneben. */}
                     <p className="font-mono text-sm text-gray-500 mt-4 text-pretty">
                         Für Sondermaße oder mehrere Betten:{' '}
-                        <Link to="/kontakt" className="border-b border-gray-500 hover:text-am-black hover:border-am-black transition-colors">Anfrage stellen</Link>
+                        <Link to="/kontakt?anliegen=sondermass" className="border-b border-gray-500 hover:text-am-black hover:border-am-black transition-colors">Anfrage stellen</Link>
                     </p>
                 </div>
 
@@ -1252,6 +1252,15 @@ const BESCHRIFTUNG_KLASSE = 'block font-mono text-sm uppercase text-gray-500 mb-
 
 const Anfrageformular = () => {
     const [anliegen, setAnliegen] = useState<string>('frage');
+    // Wer von „Muster anfordern“ kommt, soll das Anliegen nicht noch einmal suchen muessen.
+    // Bewusst in useEffect und nicht im useState-Initialisierer: /kontakt wird vorgerendert,
+    // und ein vom Server abweichender Anfangswert erzeugt einen Hydrierungsfehler. Genau den
+    // hat der Checkout mit ?holz= und ?breite= (React #418, siehe CLAUDE.md); der wird hier
+    // nicht wiederholt. Ein unbekannter Wert aus der Adresse wird verworfen.
+    useEffect(() => {
+        const wunsch = new URLSearchParams(window.location.search).get('anliegen');
+        if (wunsch && ANLIEGEN.some((a) => a.id === wunsch)) setAnliegen(wunsch);
+    }, []);
     const [sendet, setSendet] = useState(false);
     const [fertig, setFertig] = useState(false);
     const [fehler, setFehler] = useState<string | null>(null);
