@@ -93,6 +93,11 @@ export const FAQ: FaqItem[] = [
       'Zur Wahl stehen Fichte, Eiche und Eiche schwarz gebeizt. Fichte und Eiche stammen aus deutscher Forstwirtschaft und sind FSC-zertifiziert. Die Fichte bleibt geschliffen und unbehandelt, die Eiche ölen wir. Was die Holzarten kosten, zeigt die Auswahl auf der Produktseite.',
   },
   {
+    question: 'Gibt es Holzmuster?',
+    answer:
+      'Ja, kostenlos. Schreiben Sie uns über das Formular auf der Kontaktseite, welche Holzarten Sie sehen möchten, und nennen Sie Ihre Adresse. Ist eine Holzart gerade nicht vorrätig, melden wir uns.',
+  },
+  {
     question: 'Verwenden Sie Schrauben oder Metallbeschläge?',
     answer:
       'Nein. Wir fügen das Bett mit Holzverbindungen. Ein Schreiner kann es deshalb später reparieren.',
