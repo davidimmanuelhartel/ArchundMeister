@@ -95,7 +95,7 @@ export const FAQ: FaqItem[] = [
   {
     question: 'Gibt es Holzmuster?',
     answer:
-      'Ja, kostenlos. Schreiben Sie uns über das Formular auf der Kontaktseite, welche Holzarten Sie sehen möchten, und nennen Sie Ihre Adresse. Ist eine Holzart gerade nicht vorrätig, melden wir uns.',
+      'Ja, kostenlos. Schreiben Sie uns über das Formular auf der Kontaktseite (Anliegen „Holzmuster“), welche Holzarten Sie sehen möchten, und nennen Sie Ihre Adresse. Ist eine Holzart gerade nicht vorrätig, melden wir uns.',
   },
   {
     question: 'Verwenden Sie Schrauben oder Metallbeschläge?',
