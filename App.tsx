@@ -736,7 +736,7 @@ const ProductDetail = () => {
                                 keine davon in der Hand. */}
                             <p className="font-mono text-sm text-gray-500 mt-4 text-pretty">
                                 Die Holzart lieber zuerst in der Hand halten:{' '}
-                                <Link to="/kontakt" className="border-b border-gray-500 hover:text-am-black hover:border-am-black transition-colors">Holzmuster anfordern</Link>
+                                <Link to="/kontakt?anliegen=muster" className="border-b border-gray-500 hover:text-am-black hover:border-am-black transition-colors">Holzmuster anfordern</Link>
                             </p>
                         </div>
                     )}
@@ -1255,6 +1255,14 @@ const Anfrageformular = () => {
     const [sendet, setSendet] = useState(false);
     const [fertig, setFertig] = useState(false);
     const [fehler, setFehler] = useState<string | null>(null);
+    const { search } = useLocation();
+
+    // Ein Link kann das Anliegen mitgeben (?anliegen=muster). Erst nach dem Laden setzen:
+    // das vorgerenderte HTML kennt die Adresszeile nicht, ein anderer Startwert braeche die Hydrierung.
+    useEffect(() => {
+        const wahl = new URLSearchParams(search).get('anliegen');
+        if (ANLIEGEN.some((a) => a.id === wahl)) setAnliegen(wahl!);
+    }, [search]);
 
     const senden = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
