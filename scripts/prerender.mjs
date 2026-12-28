@@ -17,7 +17,7 @@ const DIST = path.resolve('dist');
 const SSR_ENTRY = path.resolve('dist-ssr/entry-server.js');
 
 const template = fs.readFileSync(path.join(DIST, 'index.html'), 'utf-8');
-const { render, getSeo, INDEXABLE_ROUTES, NOINDEX_ROUTES, SITE_URL, PRODUCTS, FAQ, WISSEN_TEXTS } = await import(
+const { render, getSeo, INDEXABLE_ROUTES, NOINDEX_ROUTES, SITE_URL, PRODUCTS, FAQ, WISSEN_TEXTS, UEBERSICHT, buildEntityMap } = await import(
   pathToFileURL(SSR_ENTRY).href
 );
 
@@ -40,6 +40,7 @@ function buildHead(seo) {
     `<meta name="twitter:title" content="${escapeAttr(seo.title)}" />`,
     `<meta name="twitter:description" content="${escapeAttr(seo.description)}" />`,
     `<meta name="twitter:image" content="${escapeAttr(seo.image)}" />`,
+    `<link rel="entitymap" type="application/json" href="${SITE_URL}/entitymap.json" />`,
   ];
 
   if (seo.productMeta) {
@@ -70,6 +71,8 @@ function outputPathFor(route) {
 
 const routes = [...INDEXABLE_ROUTES, ...NOINDEX_ROUTES];
 const rendered = [];
+/** Route -> gerendertes HTML, fuer die Pruefungen unten. */
+const htmlVon = new Map();
 
 for (const route of routes) {
   let appHtml;
@@ -79,6 +82,8 @@ for (const route of routes) {
     console.error(`\n[prerender] FAILED to render ${route}:\n`, err);
     process.exit(1);
   }
+
+  htmlVon.set(route, appHtml);
 
   const seo = getSeo(route);
   const html = template
@@ -100,6 +105,65 @@ for (const route of routes) {
     .replace(/<!--seo-start-->[\s\S]*?<!--seo-end-->/, buildHead(seo))
     .replace('<!--app-html-->', render('/404'));
   fs.writeFileSync(path.join(DIST, '404.html'), html);
+}
+
+// --- Pruefung: keine verwaisten Seiten ---
+// Jede Seite der Sitemap braucht einen Link, der im ausgelieferten HTML einer anderen Seite
+// steht, und einen Eintrag in der Uebersicht. Das Menue zaehlt nicht: es entsteht erst beim
+// Oeffnen. Umgekehrt darf kein interner Link auf eine Adresse zeigen, die es nicht gibt.
+{
+  const fehler = [];
+  const verlinkt = new Set();
+  for (const [von, html] of htmlVon) {
+    for (const [, href] of html.matchAll(/<a [^>]*href="(\/[^"]*)"/g)) {
+      const ziel = href.split(/[?#]/)[0];
+      if (!htmlVon.has(ziel)) fehler.push(`${von} verlinkt auf ${ziel}, die Seite gibt es nicht`);
+      if (ziel !== von) verlinkt.add(ziel);
+    }
+  }
+  const inUebersicht = new Set(UEBERSICHT.flatMap((g) => g.links.map((l) => l.pfad)));
+  for (const route of INDEXABLE_ROUTES) {
+    if (!verlinkt.has(route)) fehler.push(`${route} hat keinen eingehenden Link`);
+    if (route !== '/uebersicht' && !inUebersicht.has(route)) fehler.push(`${route} fehlt in UEBERSICHT (data.ts)`);
+  }
+  if (fehler.length) {
+    console.error(`\n[prerender] Interne Verlinkung fehlerhaft:\n  ${fehler.join('\n  ')}`);
+    process.exit(1);
+  }
+}
+
+// --- entitymap.json (EntityMap v0.2, https://www.entitymap.org/spec/v0.2) ---
+// Entwurfsstandard, von Google nicht verwendet. Jede Textstelle muss woertlich auf ihrer
+// Quellseite stehen, sonst bricht der Build ab. So kann die Datei nicht veralten.
+{
+  const sichtbar = (html) =>
+    html
+      .replace(/<!-- -->/g, '')
+      .replace(/<[^>]+>/g, ' ')
+      .replace(/&#x27;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&')
+      .replace(/\s+/g, ' ')
+      .replace(/ ([.,:;])/g, '$1');
+  const map = buildEntityMap(new Date().toISOString());
+  const ids = new Set(map.entities.map((e) => e.entityId));
+  const chunkIds = new Set();
+  const fehler = [];
+  if (ids.size !== map.entities.length) fehler.push('entityId doppelt');
+  for (const e of map.entities) {
+    if (e.hasChunks.length < 1 || e.hasChunks.length > 5) fehler.push(`${e.entityId}: 1 bis 5 Textstellen noetig`);
+    for (const r of e.relations ?? []) if (!ids.has(r.targetId)) fehler.push(`${e.entityId}: Ziel ${r.targetId} fehlt`);
+    for (const c of e.hasChunks) {
+      if (chunkIds.has(c.chunkId)) fehler.push(`${c.chunkId} doppelt`);
+      chunkIds.add(c.chunkId);
+      if (c.text.length > 500) fehler.push(`${c.chunkId}: laenger als 500 Zeichen`);
+      const html = htmlVon.get(c.sourceUrl.replace(SITE_URL, '') || '/');
+      if (!html || !sichtbar(html).includes(c.text)) fehler.push(`${c.chunkId}: Text steht nicht auf ${c.sourceUrl}`);
+    }
+  }
+  if (fehler.length) {
+    console.error(`\n[prerender] entitymap.json fehlerhaft:\n  ${fehler.join('\n  ')}`);
+    process.exit(1);
+  }
+  fs.writeFileSync(path.join(DIST, 'entitymap.json'), JSON.stringify(map, null, 2) + '\n');
 }
 
 // --- sitemap.xml (indexable routes only) ---
@@ -166,8 +230,7 @@ ${buyable
 
 ## Wissen
 
-Diese Seiten beantworten je eine Frage zum Kauf eines Massivholzbetts. Auf der
-Website stehen sie nur im Menue, damit der Weg zum Produkt kurz bleibt.
+Diese Seiten beantworten je eine Frage zum Kauf eines Massivholzbetts.
 
 ${Object.entries(WISSEN_TEXTS)
   .map(([slug, seite]) => `- [${seite.title}](${SITE_URL}/wissen/${slug}): ${seite.lead}`)
@@ -178,6 +241,8 @@ ${Object.entries(WISSEN_TEXTS)
 - [Startseite](${SITE_URL}/): Konzept, Philosophie und Kollektion
 - [Kollektion](${SITE_URL}/shop): alle Möbelstücke
 - [Kontakt](${SITE_URL}/kontakt): Anfrage, Holzmuster, Sonderanfertigungen und individuelle Maße, Atelier in Dresden
+- [Zahlen und Fakten](${SITE_URL}/fakten): belegte Angaben zu Betrieb, Bett, Bestellung und Kontakt
+- [Alle Seiten](${SITE_URL}/uebersicht): Übersicht der Website
 - [AGB](${SITE_URL}/agb): Vertragsbedingungen
 - [Widerrufsbelehrung](${SITE_URL}/widerruf): Widerrufsrecht und Formular
 - [Versand & Retouren](${SITE_URL}/versand): Lieferung und Rücksendung

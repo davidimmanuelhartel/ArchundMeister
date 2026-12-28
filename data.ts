@@ -289,6 +289,8 @@ Für Sonderanfertigungen nach Ihren individuellen Vorgaben ist ein Widerrufsrech
  * fehlen deshalb, ebenso ein Pflegeintervall fuer die geoelte Eiche.
  *
  * Aufbau wie LEGAL_TEXTS: Zeilen in **…** werden zu Zwischenueberschriften.
+ * Verweise im Fliesstext: [Linktext](/pfad). Sie fuehren zur naechsten Frage, die sich
+ * an der Stelle stellt, und sind die einzigen Links zwischen den Textseiten.
  */
 export const WISSEN_TEXTS = {
   holzverbindungen: {
@@ -306,18 +308,18 @@ Ein Zapfen am einen Teil, eine passende Öffnung am anderen. Beide sind so gearb
 Holz arbeitet. Es nimmt Feuchtigkeit aus der Raumluft auf und gibt sie wieder ab, dabei ändert es sein Maß quer zur Faser. Eine Schraube macht diese Bewegung nicht mit. Über die Jahre weitet sich das Loch um sie herum, und die Verbindung bekommt Spiel. Eine Holzverbindung arbeitet dagegen mit dem Werkstoff, weil sie aus demselben besteht.
 
 **Was das für eine Reparatur bedeutet**
-Eine Holzverbindung lässt sich lösen. Ein Schreiner kann ein Teil herausnehmen, nacharbeiten und wieder einsetzen. Bei einem Beschlag, der in einer Spanplatte sitzt, geht das nicht mehr, sobald das Material um ihn herum ausgerissen ist.
+Eine Holzverbindung lässt sich lösen. Ein Schreiner kann ein Teil herausnehmen, nacharbeiten und wieder einsetzen. Bei einem Beschlag, der in einer Spanplatte sitzt, geht das nicht mehr, sobald das Material um ihn herum ausgerissen ist. Wie unterschiedlich Fichte und Eiche altern, lesen Sie unter [Fichte oder Eiche](/wissen/fichte-oder-eiche).
 
 **Am Bett**
 Drei Paar Doppelwangen tragen drei Längsholme. Darauf liegen 21 Latten, hochkant gestellt, mit knapp acht Zentimetern Luft dazwischen. Kein Beschlag, keine Schraube. Am Bett gibt es deshalb auch nichts zum Nachziehen.`,
   },
   'bett-ohne-kopfteil': {
-    title: 'Warum das Bett kein Kopfteil hat',
+    title: 'Bett ohne Kopfteil: was dafür und dagegen spricht',
     menu: 'Bett ohne Kopfteil',
-    lead: 'Das Echtholz Bett endet auf 22,5 Zentimetern Höhe. Darüber kommt nichts mehr.',
-    seoTitle: 'Bett ohne Kopfteil: die Entwurfsentscheidung | Architekt & Meister',
+    lead: 'Das Echtholz Bett ist ein Bettgestell ohne Kopfteil, 22,5 Zentimeter hoch.',
+    seoTitle: 'Bett ohne Kopfteil: Vorteile und Nachteile | Architekt & Meister',
     seoDescription:
-      'Ein Bett ohne Kopfteil hält die Silhouette niedrig und lässt sich frei im Raum stellen. Was das bringt, was dabei fehlt, und die Maße des Echtholz Betts.',
+      'Ein Bettgestell ohne Kopfteil braucht keine Wand und nur die Fläche der Matratze. Was dabei fehlt, wie hoch Sie liegen und welche Maße es gibt.',
     content: `
 **Die Entwurfsentscheidung**
 Ein Kopfteil zieht eine senkrechte Fläche in den Raum und teilt ihn. Ohne Kopfteil bleibt die Silhouette niedrig, und die Wand dahinter bleibt sichtbar. Das Bett liegt im Raum, statt ihn zu unterbrechen. Bei niedrigen Altbaufenstern und in kleinen Zimmern fällt der Unterschied am stärksten auf.
@@ -328,8 +330,14 @@ Das Bett braucht keine Wand. Sie können es frei stellen, mittig, quer oder vor 
 **Was Ihnen fehlen wird**
 Zum Lesen im Bett fehlt die Lehne. Wer abends aufrecht sitzt, braucht Kissen oder stellt das Bett doch an eine Wand. Das sollten Sie wissen, bevor Sie bestellen.
 
-**Die Maße**
-200 Zentimeter lang, 140, 160 oder 180 Zentimeter breit, 22,5 Zentimeter hoch. Die Höhe hängt nicht von der gewählten Breite ab.`,
+**Wie hoch Sie liegen**
+Die Matratze liegt direkt auf den Latten, deren Oberkante 22,5 Zentimeter hoch ist. Mit einer 16 Zentimeter dicken Matratze kommen Sie auf 38,5 Zentimeter, mit 20 Zentimetern auf 42,5 und mit 25 Zentimetern auf 47,5. Soll das Bett unter ein Fenster, messen Sie vorher die Höhe der Fensterbank.
+
+**Wie viel Platz das Bett braucht**
+Das Gestell ist so groß wie die Matratze: 200 Zentimeter lang und 140, 160 oder 180 Zentimeter breit. Ein Kopfteil käme zur Länge noch hinzu. Andere Maße bauen wir als [Sonderanfertigung](/kontakt?anliegen=sondermass).
+
+**Was das Gestell trägt**
+Drei Paar Doppelwangen tragen das Bett, ein Kopfteil braucht es dafür nicht. Wie die Teile ohne Metall zusammenhalten, steht unter [Holzverbindungen statt Schrauben](/wissen/holzverbindungen).`,
   },
   'fichte-oder-eiche': {
     title: 'Fichte oder Eiche',
@@ -349,7 +357,10 @@ Härter und schwerer, mit deutlich sichtbarer Maserung. Das Öl zieht ins Holz e
 Dieselbe Eiche, dunkel gebeizt und anschließend geölt. Die Maserung bleibt sichtbar, der Ton wird fast schwarz. In hellen Räumen setzt das Bett damit eine klare Kante.
 
 **Herkunft und Preis**
-Fichte und Eiche stammen aus deutscher Forstwirtschaft und sind FSC-zertifiziert. Das Bett kostet ab 1.699 Euro in Fichte. Eiche und Eiche schwarz gebeizt kosten je 200 Euro mehr, die Versandkosten kommen hinzu.`,
+Fichte und Eiche stammen aus deutscher Forstwirtschaft und sind FSC-zertifiziert. Das Bett kostet ab 1.699 Euro in Fichte. Eiche und Eiche schwarz gebeizt kosten je 200 Euro mehr, die [Versandkosten](/versand) kommen hinzu.
+
+**Holz ansehen**
+Wir schicken Ihnen [kostenlose Holzmuster](/kontakt?anliegen=muster). Ist eine Holzart gerade nicht vorrätig, melden wir uns.`,
   },
   'massivholz-aus-dresden': {
     title: 'Massivholzmöbel aus Dresden',
@@ -366,9 +377,106 @@ Niclas entwirft sie als Architekt. Lukas baut sie als Schreinermeister. Daher de
 Das Atelier liegt in der Buchenstraße 20 in 01097 Dresden, in der Neustadt. Sie können vorbeikommen und das Holz anfassen, bevor Sie sich entscheiden. Wenn Ihnen das zu weit ist, beraten wir Sie digital.
 
 **Wie ein Möbel entsteht**
-Wir bauen nichts auf Vorrat. Wir beginnen mit dem Bau erst nach Ihrer Bestellung, in der Regel innerhalb von vier bis sechs Wochen ab Zahlungseingang. Danach geht Ihr Möbel in den Versand. Bis die Fertigung beginnt, können Sie kostenfrei stornieren.
+Wir bauen nichts auf Vorrat und beginnen erst nach Ihrer Bestellung. Die Fertigung dauert in der Regel vier bis sechs Wochen ab Zahlungseingang. Danach geht Ihr Möbel in den Versand. Die Teile fügen wir mit [Holzverbindungen ohne Schrauben](/wissen/holzverbindungen). Bis die Fertigung beginnt, können Sie kostenfrei stornieren.
 
 **Wohin wir liefern**
-Nach Deutschland, in die Europäische Union und in die Schweiz. Andere Maße und Sonderanfertigungen besprechen wir vorher mit Ihnen.`,
+Nach Deutschland, in die Europäische Union und in die Schweiz, siehe [Versand und Retouren](/versand). Andere Maße und Sonderanfertigungen [besprechen wir vorher mit Ihnen](/kontakt?anliegen=sondermass).`,
   },
 } as const;
+
+/**
+ * Faktenseite (/fakten): die belegten Angaben zum Betrieb an einem Ort, fuer Menschen
+ * und fuer Antwortmaschinen. Jede Zeile steht so auch auf einer anderen Seite; Preis,
+ * Masse und Material kommen direkt aus PRODUCTS, damit sie nicht auseinanderlaufen.
+ * Nur Vornamen (User 28.12.2026), der volle Name steht im Impressum. Keine Rechtsform.
+ *
+ * FAKTEN_STAND von Hand setzen, wenn jemand die Angaben geprueft hat. Bewusst nicht das
+ * Datum des Builds: das wuerde eine Pruefung behaupten, die es nicht gab.
+ */
+export const FAKTEN_STAND = '2026-12-28';
+
+const BETT = PRODUCTS[0];
+
+export const FAKTEN = {
+  title: 'Zahlen und Fakten',
+  lead: 'Architekt & Meister ist eine Möbelmanufaktur in Dresden. Ein Architekt entwirft die Möbel, ein Schreinermeister baut sie.',
+  gruppen: [
+    {
+      titel: 'Unternehmen',
+      zeilen: [
+        ['Name', 'Architekt & Meister, ausgeschrieben Architekt und Meister'],
+        ['Entwurf', 'Niclas, Architekt'],
+        ['Fertigung', 'Lukas, Schreinermeister mit zehn Jahren Erfahrung im Handwerk'],
+        ['Atelier', 'Buchenstraße 20, 01097 Dresden. [Mehr zur Werkstatt](/wissen/massivholz-aus-dresden)'],
+        ['Anbieter', '[Impressum](/impressum)'],
+      ],
+    },
+    {
+      titel: 'Möbel',
+      zeilen: [
+        ['Bett', `[${BETT.name}](/product/${BETT.id}), ab ${BETT.price.toLocaleString('de-DE')} € zuzüglich Versandkosten, ohne Matratze`],
+        ['Maße', BETT.dimensions],
+        ['Material', `${BETT.material} [Fichte oder Eiche](/wissen/fichte-oder-eiche)`],
+        ['Herkunft', BETT.sustainability],
+        ['Bauweise', '[Holzverbindungen ohne Schrauben](/wissen/holzverbindungen), [ohne Kopfteil](/wissen/bett-ohne-kopfteil)'],
+        ['Andere Maße', 'Als [Sonderanfertigung](/kontakt?anliegen=sondermass) nach Absprache'],
+        ['Holzmuster', '[Kostenlos](/kontakt?anliegen=muster). Ist eine Holzart gerade nicht vorrätig, melden wir uns.'],
+      ],
+    },
+    {
+      titel: 'Bestellung',
+      zeilen: [
+        ['Fertigung', 'Auf Bestellung, in der Regel 4 bis 6 Wochen ab Zahlungseingang, danach Versand'],
+        ['Lieferung', 'Deutschland, EU und Schweiz. [Versand und Retouren](/versand)'],
+        ['Stornierung', 'Kostenfrei bis zum Beginn der Fertigung'],
+        ['Widerruf', '14 Tage für Standardprodukte, die Kosten der Rücksendung tragen Sie. [Widerrufsbelehrung](/widerruf)'],
+      ],
+    },
+    {
+      titel: 'Kontakt',
+      zeilen: [
+        ['Telefon', '[+49 151 22807682](tel:+4915122807682)'],
+        ['E-Mail', '[architektundmeister@gmail.com](mailto:architektundmeister@gmail.com)'],
+        ['Anfrage', '[Kontaktformular](/kontakt), Antwort innerhalb von zwei Werktagen'],
+      ],
+    },
+  ],
+};
+
+/**
+ * HTML-Sitemap (/uebersicht), verlinkt in der Fusszeile. Grund: Das Menue steht erst nach
+ * dem Oeffnen im HTML. Bis 28.12.2026 hatten sechs Seiten deshalb keinen einzigen Link,
+ * den ein Crawler sehen konnte, und Google fuehrte neun Seiten als "Gefunden, zurzeit
+ * nicht indexiert". Fehlt hier eine Route aus INDEXABLE_ROUTES, bricht der Build ab.
+ */
+export const UEBERSICHT: { titel: string; links: { name: string; pfad: string }[] }[] = [
+  {
+    titel: 'Möbel',
+    links: [
+      ...PRODUCTS.filter((p) => !p.comingSoon).map((p) => ({ name: p.name, pfad: `/product/${p.id}` })),
+      { name: 'Kollektion', pfad: '/shop' },
+    ],
+  },
+  {
+    titel: 'Ratgeber',
+    links: Object.entries(WISSEN_TEXTS).map(([slug, seite]) => ({ name: seite.title, pfad: `/wissen/${slug}` })),
+  },
+  {
+    titel: 'Architekt & Meister',
+    links: [
+      { name: 'Startseite', pfad: '/' },
+      { name: 'Kontakt und Beratung', pfad: '/kontakt' },
+      { name: FAKTEN.title, pfad: '/fakten' },
+    ],
+  },
+  {
+    titel: 'Rechtliches',
+    links: [
+      { name: 'Versand und Retouren', pfad: '/versand' },
+      { name: 'Widerrufsbelehrung', pfad: '/widerruf' },
+      { name: 'AGB', pfad: '/agb' },
+      { name: 'Datenschutz', pfad: '/datenschutz' },
+      { name: 'Impressum', pfad: '/impressum' },
+    ],
+  },
+];

@@ -17,4 +17,5 @@ export function render(url: string): string {
 }
 
 export { getSeo, INDEXABLE_ROUTES, NOINDEX_ROUTES, SITE_URL } from './seo';
-export { PRODUCTS, FAQ, WISSEN_TEXTS } from './data';
+export { PRODUCTS, FAQ, WISSEN_TEXTS, UEBERSICHT } from './data';
+export { buildEntityMap } from './entitymap';
