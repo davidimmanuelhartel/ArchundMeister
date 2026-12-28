@@ -2,7 +2,7 @@
 export interface WoodOption {
   id: string;
   name: string;
-  /** Kurzer Zusatz unter dem Namen, z. B. „Standard“ oder „schwarz gebeizt“. */
+  /** Kurzer Zusatz unter dem Namen, z. B. „geölt“ oder „gebeizt, geölt“. */
   note: string;
   surcharge: number;
   /** Bilder in dieser Holzart, das erste ist das Hauptbild. */

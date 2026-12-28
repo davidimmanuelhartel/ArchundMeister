@@ -10,7 +10,7 @@ const bettBilder = (holz: string) => ['gemacht', 'gestell', 'detail'].map((motiv
 const BETT_HOLZARTEN: WoodOption[] = [
   { id: 'fichte', name: 'Fichte', note: 'geschliffen, unbehandelt', surcharge: 0, swatch: '/images/holz_fichte.jpg', images: bettBilder('fichte') },
   { id: 'eiche', name: 'Eiche', note: 'geölt', surcharge: EICHE_AUFPREIS, swatch: '/images/holz_eiche.jpg', images: bettBilder('eiche') },
-  { id: 'eiche-schwarz', name: 'Eiche schwarz', note: 'schwarz gebeizt', surcharge: EICHE_AUFPREIS, swatch: '/images/holz_eiche-schwarz.jpg', images: bettBilder('eiche-schwarz') },
+  { id: 'eiche-schwarz', name: 'Eiche schwarz', note: 'gebeizt, geölt', surcharge: EICHE_AUFPREIS, swatch: '/images/holz_eiche-schwarz.jpg', images: bettBilder('eiche-schwarz') },
 ];
 
 export const PRODUCTS: Product[] = [
@@ -22,7 +22,7 @@ export const PRODUCTS: Product[] = [
     tagline: 'Schlafende Architektur.',
     // Der erste Absatz steht auch in der Meta-Beschreibung und im Produkt-Schema (seo.ts)
     description: 'Ein Massivholzbett aus deutscher Fichte oder Eiche, von Hand gebaut in Dresden.\n\nDrei Paar Doppelwangen tragen es, gefügt mit Holzverbindungen ohne Metall.',
-    material: 'Massivholz: Fichte geschliffen und unbehandelt, Eiche geölt, Eiche schwarz gebeizt.',
+    material: 'Massivholz: Fichte geschliffen und unbehandelt, Eiche geölt, Eiche schwarz gebeizt und geölt.',
     // geschützte Leerzeichen (\u00a0): Zahl und Einheit bleiben zusammen, umgebrochen wird nur nach einem Komma
     dimensions: 'B:\u00a0140, 160 oder 180\u00a0cm, L:\u00a0200\u00a0cm, H:\u00a022,5\u00a0cm',
     sustainability: 'FSC-zertifiziertes Holz aus deutscher Forstwirtschaft.',
@@ -90,7 +90,7 @@ export const FAQ: FaqItem[] = [
   {
     question: 'Aus welchem Holz ist das Bett?',
     answer:
-      'Zur Wahl stehen Fichte, Eiche und Eiche schwarz gebeizt. Fichte und Eiche stammen aus deutscher Forstwirtschaft und sind FSC-zertifiziert. Die Fichte bleibt geschliffen und unbehandelt, die Eiche ölen wir. Was die Holzarten kosten, zeigt die Auswahl auf der Produktseite.',
+      'Zur Wahl stehen Fichte, Eiche und Eiche schwarz gebeizt. Fichte und Eiche stammen aus deutscher Forstwirtschaft und sind FSC-zertifiziert. Die Fichte bleibt geschliffen und unbehandelt, die Eiche ölen wir. Für Eiche schwarz beizen wir das Holz vorher. Was die Holzarten kosten, zeigt die Auswahl auf der Produktseite.',
   },
   {
     question: 'Gibt es Holzmuster?',
@@ -345,7 +345,7 @@ Drei Paar Doppelwangen tragen das Bett, ein Kopfteil braucht es dafür nicht. Wi
     lead: 'Drei Hölzer stehen zur Wahl. Sie unterscheiden sich im Preis und darin, wie sie altern.',
     seoTitle: 'Fichte oder Eiche: welches Holz für Ihr Bett | Architekt & Meister',
     seoDescription:
-      'Fichte geschliffen und unbehandelt, Eiche geölt oder Eiche schwarz gebeizt. Wie sich die drei Hölzer im Gebrauch, in der Pflege und im Preis unterscheiden.',
+      'Fichte geschliffen und unbehandelt, Eiche geölt oder schwarz gebeizt und geölt. Wie sich die drei Hölzer im Gebrauch, in der Pflege und im Preis unterscheiden.',
     content: `
 **Fichte, geschliffen und unbehandelt**
 Hell und weich. Wir schleifen sie und lassen sie dann in Ruhe, es kommt kein Öl und kein Lack darauf. Das Holz dunkelt mit den Jahren nach und bekommt Patina. Unbehandelte Fichte nimmt Feuchtigkeit schnell auf, deshalb gehört verschüttete Flüssigkeit sofort weggewischt. Wer Gebrauchsspuren als Teil des Möbels sieht, trifft mit Fichte die passende Wahl.
