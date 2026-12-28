@@ -735,8 +735,8 @@ const ProductDetail = () => {
                             {/* Genau hier entsteht der Zweifel: drei Holzarten auf dem Bildschirm,
                                 keine davon in der Hand. */}
                             <p className="font-mono text-sm text-gray-500 mt-4 text-pretty">
-                                Die Holzart lieber zuerst in der Hand halten:{' '}
-                                <Link to="/kontakt?anliegen=muster" className="border-b border-gray-500 hover:text-am-black hover:border-am-black transition-colors">Holzmuster anfordern</Link>
+                                Holzmuster gibt es kostenlos:{' '}
+                                <Link to="/kontakt?anliegen=muster" className="border-b border-gray-500 hover:text-am-black hover:border-am-black transition-colors">Muster anfordern</Link>
                             </p>
                         </div>
                     )}
@@ -1361,6 +1361,11 @@ const Anfrageformular = () => {
 
             {anliegen === 'muster' && (
                 <>
+                    {/* Der Vorbehalt steht hier und nicht erst in der Antwortmail: wer das
+                        Formular ausfuellt, soll vorher wissen, dass Holz ausgehen kann. */}
+                    <p className="font-mono text-sm text-gray-500 mb-8 text-pretty">
+                        Die Muster sind kostenlos. Ist eine Holzart gerade nicht vorrätig, melden wir uns.
+                    </p>
                     {/* Ohne Adresse kann niemand ein Muster verschicken, deshalb hier Pflicht.
                         Aufteilung und autoComplete wie im Checkout: address-line1/2, postal-code
                         und address-level2 sind die Werte, die Browser richtig einsetzen. */}

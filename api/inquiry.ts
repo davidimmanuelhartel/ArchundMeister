@@ -109,7 +109,7 @@ ${zeile('Lieferadresse', adresse ? esc(adresse) : '')}</div>
  * sonst liesse sich das Formular benutzen, um fremden Adressen beliebigen Text
  * zu schicken. Sie bestaetigt nur, dass die Anfrage angekommen ist.
  */
-function buildSenderEmailHtml(name: string, anliegenName: string) {
+function buildSenderEmailHtml(name: string, anliegenName: string, anliegenId: string) {
   return `<!DOCTYPE html>
 <html>
 <head><meta charset="utf-8">
@@ -121,6 +121,7 @@ function buildSenderEmailHtml(name: string, anliegenName: string) {
 <div class="content">
 <p>Guten Tag ${esc(name)},</p>
 <p>Ihre Anfrage zum Thema „${esc(anliegenName)}“ liegt bei uns im Postfach. Wir melden uns innerhalb von zwei Werktagen bei Ihnen.</p>
+${anliegenId === 'muster' ? '<p>Die Muster sind kostenlos. Ist eine Holzart gerade nicht vorrätig, melden wir uns.</p>' : ''}
 <p>Wenn es eilt, rufen Sie an: <a href="tel:+4915122807682">+49 151 22807682</a>.</p>
 <p style="margin-top:30px">Architekt &amp; Meister, Dresden</p>
 </div>
@@ -230,7 +231,7 @@ export async function POST(request: Request) {
         reply_to: businessEmail,
         to: email,
         subject: 'Ihre Anfrage bei Architekt & Meister',
-        html: buildSenderEmailHtml(name, anliegenName),
+        html: buildSenderEmailHtml(name, anliegenName, body.anliegen),
       }),
     });
   } catch {

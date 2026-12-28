@@ -160,7 +160,7 @@ const STATIC_SEO: Record<string, Omit<SeoData, 'canonical' | 'image'> & { image?
   '/kontakt': {
     title: 'Kontakt & Beratung – Atelier in Dresden | Architekt & Meister',
     description:
-      'Anfrage, Holzmuster, Sonderanfertigung oder individuelle Maße: Buchenstraße 20, 01097 Dresden, +49 151 22807682. Wir antworten innerhalb von zwei Werktagen.',
+      'Kostenlose Holzmuster, Anfrage, Sonderanfertigung oder individuelle Maße: Buchenstraße 20, 01097 Dresden. Wir antworten innerhalb von zwei Werktagen.',
     jsonLd: [{ '@type': 'ContactPage', url: `${SITE_URL}/kontakt`, about: { '@id': `${SITE_URL}/#business` } }],
   },
   '/impressum': {
