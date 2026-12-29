@@ -682,7 +682,7 @@ const ProductList = () => {
     );
 };
 
-// Auswahl der Holzart als Radio-Gruppe: Holzmuster, Name, Aufpreis. "schmal": in der Seitenspalte der
+// Auswahl der Holzart als Radio-Gruppe: Holzmuster, Name, Aufpreis, Oberfläche. "schmal": in der Seitenspalte der
 // Produktseite (md bis lg zu eng für drei Kacheln) als Liste untereinander.
 const WoodSelector = ({ name, options, value, onChange, schmal = false }: { name: string, options: WoodOption[], value: string, onChange: (id: string) => void, schmal?: boolean }) => (
     <fieldset>
@@ -699,7 +699,10 @@ const WoodSelector = ({ name, options, value, onChange, schmal = false }: { name
                         <Picture src={option.swatch} alt="" className={`h-9 w-9 rounded-full object-cover ring-1 ${aktiv ? 'ring-black' : 'ring-black/10'}`} />
                         <span className="flex flex-col gap-3">
                             <span className="font-display text-sm font-bold uppercase leading-tight">{option.name}</span>
-                            <span className="font-mono text-xs text-gray-500">{option.surcharge ? `+ ${formatPreis(option.surcharge, true)}` : option.note}</span>
+                            <span className="flex flex-col gap-1 font-mono text-xs text-gray-500">
+                                {option.surcharge > 0 && <span className="whitespace-nowrap">+ {formatPreis(option.surcharge, true)}</span>}
+                                {option.note && <span>{option.note}</span>}
+                            </span>
                         </span>
                     </label>
                 );

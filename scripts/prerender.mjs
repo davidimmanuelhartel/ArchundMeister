@@ -211,7 +211,7 @@ Eckdaten:
 - Kontakt: architektundmeister@gmail.com, +49 151 22807682
 - Fertigungszeit: ca. 4–6 Wochen nach Zahlungseingang
 - Lieferung: Deutschland, EU und Schweiz
-- Material: deutsche Fichte, Eiche oder Eiche schwarz gebeizt, FSC-zertifiziert. Fichte geschliffen und unbehandelt, Eiche geölt
+- Material: deutsche Fichte, Eiche oder Eiche schwarz gebeizt, FSC-zertifiziert. Fichte geschliffen und unbehandelt, Eiche geölt, Eiche schwarz gebeizt und geölt
 - Bauweise: klassische Holzverbindungen statt Metall
 - Widerruf: 14 Tage gesetzliches Widerrufsrecht für Standardprodukte; für Sonderanfertigungen nach individuellen Kundenvorgaben ausgeschlossen (§ 312g Abs. 2 Nr. 1 BGB). Kostenfreie Stornierung bei allen Bestellungen bis zum Beginn der Fertigung.
 ${upcoming.length ? `\nIn Vorbereitung, noch nicht bestellbar: ${upcoming.map((p) => `${p.name} (geplant ab ${price(p)})`).join(', ')}.\n` : ''}
