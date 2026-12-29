@@ -683,17 +683,18 @@ const ProductList = () => {
 };
 
 // Auswahl der Holzart als Radio-Gruppe: Holzmuster, Name, Aufpreis, Oberfläche. "schmal": in der Seitenspalte der
-// Produktseite (md bis lg zu eng für drei Kacheln) als Liste untereinander.
+// Produktseite (md bis lg zu eng für drei Kacheln) als Liste untereinander. Ohne "schmal" (Checkout) gilt
+// die Liste bis lg: dort ist eine von drei Kacheln schmaler als das Wort „geschliffen,“.
 const WoodSelector = ({ name, options, value, onChange, schmal = false }: { name: string, options: WoodOption[], value: string, onChange: (id: string) => void, schmal?: boolean }) => (
     <fieldset>
         <legend className="font-mono text-sm uppercase text-gray-500 mb-3">Holzart</legend>
-        <div className={`grid grid-cols-3 gap-2 ${schmal ? 'md:grid-cols-1 lg:grid-cols-3' : ''}`}>
+        <div className={`grid grid-cols-3 gap-2 ${schmal ? 'md:grid-cols-1 lg:grid-cols-3' : 'max-lg:grid-cols-1'}`}>
             {options.map((option) => {
                 const aktiv = option.id === value;
                 return (
                     <label
                         key={option.id}
-                        className={`flex cursor-pointer flex-col gap-3 border p-3 transition-colors duration-300 ${schmal ? 'md:flex-row md:items-center lg:flex-col lg:items-start' : ''} has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-black ${aktiv ? 'border-black bg-white' : 'border-gray-300 hover:border-black'}`}
+                        className={`flex cursor-pointer flex-col gap-3 border p-3 transition-colors duration-300 ${schmal ? 'md:flex-row md:items-center lg:flex-col lg:items-start' : 'max-lg:flex-row max-lg:items-center'} [&>picture]:shrink-0 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-black ${aktiv ? 'border-black bg-white' : 'border-gray-300 hover:border-black'}`}
                     >
                         <input type="radio" name={name} value={option.id} checked={aktiv} onChange={() => onChange(option.id)} className="sr-only" />
                         <Picture src={option.swatch} alt="" className={`h-9 w-9 rounded-full object-cover ring-1 ${aktiv ? 'ring-black' : 'ring-black/10'}`} />
