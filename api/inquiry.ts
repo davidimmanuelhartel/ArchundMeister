@@ -21,7 +21,9 @@ interface InquiryBody {
   company?: string;
   /** Nur bei anliegen "menge": gewuenschte Stueckzahl. */
   quantity?: number;
-  /** Nur bei anliegen "muster": Lieferadresse fuer die Holzmuster. */
+  /** Nur bei anliegen "muster": gewuenschte Holzart, Pflicht. */
+  holz?: string;
+  /** Nur bei anliegen "muster": Lieferadresse fuer das Holzmuster. */
   street?: string;
   houseNumber?: string;
   postcode?: string;
@@ -38,6 +40,16 @@ const ANLIEGEN: Record<string, string> = {
   sondermass: 'Sondermaß oder Sonderanfertigung',
   menge: 'Mehrere Betten',
   anderes: 'Etwas anderes',
+};
+
+/**
+ * Anzeigenamen der Holzarten, dieselbe Liste wie BETT_HOLZARTEN in data.ts. Aus demselben
+ * Grund doppelt wie ANLIEGEN: die Serverless-Funktion importiert keine Frontend-Dateien.
+ */
+const HOLZARTEN: Record<string, string> = {
+  fichte: 'Fichte',
+  eiche: 'Eiche',
+  'eiche-schwarz': 'Eiche schwarz',
 };
 
 /** Obergrenzen je Feld. Ohne sie kann eine Anfrage beliebig gross werden. */
@@ -74,7 +86,7 @@ const fehler = (status: number, error: string) =>
     headers: { 'Content-Type': 'application/json', ...corsHeaders },
   });
 
-function buildBusinessEmailHtml(d: Required<Pick<InquiryBody, 'name' | 'email' | 'message'>> & InquiryBody, anliegenName: string) {
+function buildBusinessEmailHtml(d: Required<Pick<InquiryBody, 'name' | 'email' | 'message'>> & InquiryBody, anliegenName: string, holzName?: string) {
   // Eine Zeile statt vier: so steht die Adresse in der Mail, wie man sie auf ein Paket schreibt.
   const adresse = d.street && d.postcode ? `${d.street} ${d.houseNumber || ''}, ${d.postcode} ${d.city || ''}`.replace(/\s+/g, ' ').trim() : '';
   const zeile = (label: string, wert: string) =>
@@ -94,9 +106,10 @@ ${zeile('E-Mail', `<a href="mailto:${esc(d.email)}">${esc(d.email)}</a>`)}
 ${zeile('Telefon', d.phone ? `<a href="tel:${esc(d.phone)}">${esc(d.phone)}</a>` : '')}
 ${zeile('Firma oder Büro', esc(d.company))}
 ${zeile('Stückzahl', d.quantity != null ? String(d.quantity) : '')}
+${zeile('Holzart', esc(holzName))}
 ${zeile('Lieferadresse', adresse ? esc(adresse) : '')}</div>
-<div class="details"><h2 style="margin-top:0">Nachricht</h2>
-<div class="section">${escMehrzeilig(d.message)}</div></div>
+${d.message ? `<div class="details"><h2 style="margin-top:0">Nachricht</h2>
+<div class="section">${escMehrzeilig(d.message)}</div></div>` : ''}
 <p style="margin-top:30px;padding-top:20px;border-top:1px solid #ddd;color:#666;font-size:12px">Eingegangen am ${new Date().toLocaleString('de-DE', { dateStyle: 'long', timeStyle: 'short' })}. Eine Antwort auf diese Mail geht an ${esc(d.email)}.</p>
 </div>
 </div>
@@ -109,7 +122,7 @@ ${zeile('Lieferadresse', adresse ? esc(adresse) : '')}</div>
  * sonst liesse sich das Formular benutzen, um fremden Adressen beliebigen Text
  * zu schicken. Sie bestaetigt nur, dass die Anfrage angekommen ist.
  */
-function buildSenderEmailHtml(name: string, anliegenName: string, anliegenId: string) {
+function buildSenderEmailHtml(name: string, anliegenName: string, anliegenId: string, holzName?: string) {
   return `<!DOCTYPE html>
 <html>
 <head><meta charset="utf-8">
@@ -121,7 +134,7 @@ function buildSenderEmailHtml(name: string, anliegenName: string, anliegenId: st
 <div class="content">
 <p>Guten Tag ${esc(name)},</p>
 <p>Ihre Anfrage zum Thema „${esc(anliegenName)}“ liegt bei uns im Postfach. Wir melden uns innerhalb von zwei Werktagen bei Ihnen.</p>
-${anliegenId === 'muster' ? '<p>Die Muster sind kostenlos. Ist eine Holzart gerade nicht vorrätig, melden wir uns.</p>' : ''}
+${anliegenId === 'muster' ? `<p>Das Muster${holzName ? ` in ${esc(holzName)}` : ''} ist kostenlos. Ist die Holzart gerade nicht vorrätig, melden wir uns.</p>` : ''}
 <p>Wenn es eilt, rufen Sie an: <a href="tel:+4915122807682">+49 151 22807682</a>.</p>
 <p style="margin-top:30px">Architekt &amp; Meister, Dresden</p>
 </div>
@@ -167,11 +180,15 @@ export async function POST(request: Request) {
   const postcode = (body.postcode || '').trim();
   const city = (body.city || '').trim();
   const anliegenName = ANLIEGEN[body.anliegen];
+  const musterAnfrage = body.anliegen === 'muster';
+  const holzName = body.holz ? HOLZARTEN[body.holz] : undefined;
 
   if (!anliegenName) return fehler(400, 'Unbekanntes Anliegen');
-  if (!name || !email || !message) return fehler(400, 'Missing required fields');
+  // Wer nur ein Muster bestellt, hat mit Holzart und Adresse alles gesagt. Fuer jedes
+  // andere Anliegen bleibt die Nachricht Pflicht, sonst steht nichts in der Mail.
+  if (!name || !email || (!musterAnfrage && !message)) return fehler(400, 'Missing required fields');
   if (!istMailAdresse(email)) return fehler(400, 'Keine gültige E-Mail-Adresse');
-  if (message.length < 10) return fehler(400, 'Nachricht zu kurz');
+  if (!musterAnfrage && message.length < 10) return fehler(400, 'Nachricht zu kurz');
   if (
     name.length > MAX.name ||
     email.length > MAX.email ||
@@ -188,8 +205,13 @@ export async function POST(request: Request) {
 
   // Ein Holzmuster ohne Adresse koennen wir nicht verschicken. Deshalb hier Pflicht,
   // sonst kostet jede Musteranfrage eine Rueckfrage.
-  if (body.anliegen === 'muster' && !(street && houseNumber && postcode && city)) {
+  if (musterAnfrage && !(street && houseNumber && postcode && city)) {
     return fehler(400, 'Für Holzmuster brauchen wir die Lieferadresse');
+  }
+
+  // Ohne Holzart wuesste niemand, welches Stueck Holz in den Umschlag gehoert.
+  if (musterAnfrage && !holzName) {
+    return fehler(400, 'Für ein Holzmuster brauchen wir die Holzart');
   }
 
   let quantity: number | undefined;
@@ -212,8 +234,8 @@ export async function POST(request: Request) {
       from: fromHeader,
       reply_to: email,
       to: businessEmail,
-      subject: `Anfrage: ${anliegenName}${quantity != null ? ` (${quantity} Betten)` : ''} — ${name}`,
-      html: buildBusinessEmailHtml(daten, anliegenName),
+      subject: `Anfrage: ${anliegenName}${holzName ? ` (${holzName})` : ''}${quantity != null ? ` (${quantity} Betten)` : ''} — ${name}`,
+      html: buildBusinessEmailHtml(daten, anliegenName, holzName),
     }),
   });
 
@@ -231,7 +253,7 @@ export async function POST(request: Request) {
         reply_to: businessEmail,
         to: email,
         subject: 'Ihre Anfrage bei Architekt & Meister',
-        html: buildSenderEmailHtml(name, anliegenName, body.anliegen),
+        html: buildSenderEmailHtml(name, anliegenName, body.anliegen, holzName),
       }),
     });
   } catch {
