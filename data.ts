@@ -7,7 +7,7 @@ export const EICHE_AUFPREIS = 200;
 // Bilder je Holzart: gemacht (Hauptbild), Gestell, Detail der Lattenenden
 const bettBilder = (holz: string) => ['gemacht', 'gestell', 'detail'].map((motiv) => `/images/echtholzbett_${holz}_${motiv}.jpg`);
 
-const BETT_HOLZARTEN: WoodOption[] = [
+export const BETT_HOLZARTEN: WoodOption[] = [
   { id: 'fichte', name: 'Fichte', note: 'geschliffen, unbehandelt', surcharge: 0, swatch: '/images/holz_fichte.jpg', images: bettBilder('fichte') },
   { id: 'eiche', name: 'Eiche', note: 'geölt', surcharge: EICHE_AUFPREIS, swatch: '/images/holz_eiche.jpg', images: bettBilder('eiche') },
   { id: 'eiche-schwarz', name: 'Eiche schwarz', note: 'gebeizt, geölt', surcharge: EICHE_AUFPREIS, swatch: '/images/holz_eiche-schwarz.jpg', images: bettBilder('eiche-schwarz') },
@@ -95,7 +95,7 @@ export const FAQ: FaqItem[] = [
   {
     question: 'Gibt es Holzmuster?',
     answer:
-      'Ja, kostenlos. Schreiben Sie uns über das Formular auf der Kontaktseite (Anliegen „Holzmuster“), welche Holzarten Sie sehen möchten, und nennen Sie Ihre Adresse. Ist eine Holzart gerade nicht vorrätig, melden wir uns.',
+      'Ja, kostenlos. Wählen Sie im Formular auf der Kontaktseite die Holzart und nennen Sie Ihre Adresse. Ist die Holzart gerade nicht vorrätig, melden wir uns.',
   },
   {
     question: 'Verwenden Sie Schrauben oder Metallbeschläge?',

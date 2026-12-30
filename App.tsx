@@ -2,7 +2,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { Menu, X, ArrowRight, ArrowUpRight, CheckCircle } from 'lucide-react';
-import { PRODUCTS, LEGAL_TEXTS, WISSEN_TEXTS, FAQ, FAKTEN, FAKTEN_STAND, UEBERSICHT } from './data';
+import { PRODUCTS, LEGAL_TEXTS, WISSEN_TEXTS, FAQ, FAKTEN, FAKTEN_STAND, UEBERSICHT, BETT_HOLZARTEN } from './data';
 import { useSeo } from './useSeo';
 import { Picture, imageInfo } from './Picture';
 import { Product, OrderForm, WoodOption } from './types';
@@ -838,7 +838,7 @@ const ProductDetail = () => {
                                 keine davon in der Hand. */}
                             <p className="font-mono text-sm text-gray-500 mt-4 text-pretty">
                                 Holzmuster gibt es kostenlos:{' '}
-                                <Link to="/kontakt?anliegen=muster" className="border-b border-gray-500 hover:text-am-black hover:border-am-black transition-colors">Muster anfordern</Link>
+                                <Link to={`/kontakt?anliegen=muster&holz=${holz.id}`} className="border-b border-gray-500 hover:text-am-black hover:border-am-black transition-colors">Muster anfordern</Link>
                             </p>
                         </div>
                     )}
@@ -1431,18 +1431,24 @@ const BESCHRIFTUNG_KLASSE = 'block font-mono text-sm uppercase text-gray-500 mb-
 
 const Anfrageformular = () => {
     const [anliegen, setAnliegen] = useState<string>('frage');
+    const [holz, setHolz] = useState<string>('');
     const [sendet, setSendet] = useState(false);
     const [fertig, setFertig] = useState(false);
     const [fehler, setFehler] = useState<string | null>(null);
     const { search } = useLocation();
 
-    // Ein Link kann das Anliegen mitgeben (?anliegen=muster). Erst nach dem Laden setzen:
-    // das vorgerenderte HTML kennt die Adresszeile nicht, ein anderer Startwert braeche die
-    // Hydrierung — genau das passiert im Checkout mit ?holz= und ?breite= (React #418, siehe
-    // CLAUDE.md, Abschnitt Fallstricke). Ein unbekannter Wert aus der Adresse wird verworfen.
+    // Ein Link kann Anliegen und Holzart mitgeben (?anliegen=muster&holz=eiche). Die
+    // Produktseite haengt die Holzart an, die dort gerade gewaehlt war, damit niemand sie
+    // zweimal angeben muss. Erst nach dem Laden setzen: das vorgerenderte HTML kennt die
+    // Adresszeile nicht, ein anderer Startwert braeche die Hydrierung — genau das passiert
+    // im Checkout mit ?holz= und ?breite= (React #418, siehe CLAUDE.md, Abschnitt
+    // Fallstricke). Ein unbekannter Wert aus der Adresse wird verworfen.
     useEffect(() => {
-        const wahl = new URLSearchParams(search).get('anliegen');
+        const p = new URLSearchParams(search);
+        const wahl = p.get('anliegen');
         if (ANLIEGEN.some((a) => a.id === wahl)) setAnliegen(wahl!);
+        const holzWahl = p.get('holz');
+        if (BETT_HOLZARTEN.some((h) => h.id === holzWahl)) setHolz(holzWahl!);
     }, [search]);
 
     const senden = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -1456,6 +1462,7 @@ const Anfrageformular = () => {
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                     anliegen: f.get('anliegen'),
+                    holz: f.get('holz') || undefined,
                     name: f.get('name'),
                     email: f.get('email'),
                     phone: f.get('phone') || undefined,
@@ -1545,8 +1552,25 @@ const Anfrageformular = () => {
                     {/* Der Vorbehalt steht hier und nicht erst in der Antwortmail: wer das
                         Formular ausfuellt, soll vorher wissen, dass Holz ausgehen kann. */}
                     <p className="font-mono text-sm text-gray-500 mb-8 text-pretty">
-                        Die Muster sind kostenlos. Ist eine Holzart gerade nicht vorrätig, melden wir uns.
+                        Das Muster ist kostenlos. Ist die Holzart gerade nicht vorrätig, melden wir uns.
                     </p>
+                    {/* Die Holzart als eigenes Feld, nicht als Satz in der Nachricht: so steht sie
+                        gleich im Betreff der Mail und niemand muss nachfragen. Leerer Startwert mit
+                        required, damit eine Vorauswahl niemandem untergeschoben wird. */}
+                    <div className="mb-8">
+                        <label htmlFor="anfrage-holz" className={BESCHRIFTUNG_KLASSE}>Welche Holzart?</label>
+                        <select
+                            id="anfrage-holz"
+                            name="holz"
+                            required
+                            value={holz}
+                            onChange={(e) => setHolz(e.target.value)}
+                            className={FELD_KLASSE}
+                        >
+                            <option value="" disabled>Bitte wählen</option>
+                            {BETT_HOLZARTEN.map((h) => <option key={h.id} value={h.id}>{h.name}, {h.note}</option>)}
+                        </select>
+                    </div>
                     {/* Ohne Adresse kann niemand ein Muster verschicken, deshalb hier Pflicht.
                         Aufteilung und autoComplete wie im Checkout: address-line1/2, postal-code
                         und address-level2 sind die Werte, die Browser richtig einsetzen. */}
@@ -1572,13 +1596,17 @@ const Anfrageformular = () => {
             )}
 
             <div className="mb-8">
-                <label htmlFor="anfrage-message" className={BESCHRIFTUNG_KLASSE}>Ihre Nachricht</label>
+                <label htmlFor="anfrage-message" className={BESCHRIFTUNG_KLASSE}>
+                    {anliegen === 'muster' ? 'Ihre Nachricht (optional)' : 'Ihre Nachricht'}
+                </label>
+                {/* Wer nur ein Muster will, hat mit Holzart und Adresse alles gesagt. Ein
+                    Pflichttext von zehn Zeichen waere hier nur eine Huerde. */}
                 <textarea
                     id="anfrage-message"
                     name="message"
-                    required
+                    required={anliegen !== 'muster'}
                     rows={6}
-                    minLength={10}
+                    minLength={anliegen === 'muster' ? undefined : 10}
                     maxLength={4000}
                     className={`${FELD_KLASSE} resize-y`}
                 />
