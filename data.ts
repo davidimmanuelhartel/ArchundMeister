@@ -202,6 +202,9 @@ Bei einer Bestellung werden Ihre Angaben (Name, E-Mail, Telefon, Lieferadresse, 
 **Anfragen über das Kontaktformular**
 Wenn Sie das Formular auf der Seite Kontakt nutzen, senden wir Ihre Angaben (Anliegen, Name, E-Mail, auf Wunsch Telefon, Firma und Stückzahl, dazu Ihre Nachricht) per E-Mail über den Dienstleister Resend an unser Postfach. In einer Datenbank gespeichert werden sie nicht. Wir verarbeiten die Angaben, um Ihre Anfrage zu beantworten. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO, soweit die Anfrage einen Vertrag vorbereitet, sonst unser berechtigtes Interesse an der Beantwortung nach Art. 6 Abs. 1 lit. f DSGVO. Die Anfrage bleibt in unserem Postfach, bis sie erledigt ist und keine gesetzliche Aufbewahrungsfrist mehr entgegensteht.
 
+**Widerruf über die Website**
+Wenn Sie die Seite „Vertrag widerrufen“ nutzen, senden wir Ihre Angaben (Name, Bestellnummer oder Beschreibung der Bestellung, E-Mail-Adresse) mit dem Zeitpunkt des Eingangs per E-Mail über den Dienstleister Resend an unser Postfach und als Eingangsbestätigung an Sie. In einer Datenbank gespeichert werden sie nicht. Rechtsgrundlage sind unsere gesetzliche Pflicht aus § 356a BGB (Art. 6 Abs. 1 lit. c DSGVO) und die Rückabwicklung des Vertrags (Art. 6 Abs. 1 lit. b DSGVO). Die Erklärung bleibt in unserem Postfach, bis der Widerruf abgewickelt ist und keine gesetzliche Aufbewahrungsfrist mehr entgegensteht.
+
 **Weitergabe**
 Eine Weitergabe Ihrer Daten erfolgt nur an die oben genannten technischen Dienstleister sowie an Versanddienstleister zur Zustellung Ihrer Bestellung.
 
@@ -228,6 +231,8 @@ E-Mail: architektundmeister@gmail.com
 Telefon: +49 151 22807682
 
 mittels einer eindeutigen Erklärung (z. B. ein mit der Post versandter Brief oder eine E-Mail) über Ihren Entschluss, diesen Vertrag zu widerrufen, informieren. Sie können dafür das untenstehende Muster-Widerrufsformular verwenden, das jedoch nicht vorgeschrieben ist.
+
+Sie können Ihr Widerrufsrecht auch online unter [architektundmeister.de/vertrag-widerrufen](/vertrag-widerrufen) ausüben. Wenn Sie diese Online-Funktion nutzen, übermitteln wir Ihnen auf einem dauerhaften Datenträger (z. B. durch eine E-Mail) unverzüglich eine Eingangsbestätigung mit Informationen zum Inhalt der Widerrufserklärung sowie dem Datum und der Uhrzeit ihres Eingangs.
 
 Zur Wahrung der Widerrufsfrist reicht es aus, dass Sie die Mitteilung über die Ausübung des Widerrufsrechts vor Ablauf der Widerrufsfrist absenden.
 
@@ -473,6 +478,7 @@ export const UEBERSICHT: { titel: string; links: { name: string; pfad: string }[
     titel: 'Rechtliches',
     links: [
       { name: 'Versand und Retouren', pfad: '/versand' },
+      { name: 'Vertrag widerrufen', pfad: '/vertrag-widerrufen' },
       { name: 'Widerrufsbelehrung', pfad: '/widerruf' },
       { name: 'AGB', pfad: '/agb' },
       { name: 'Datenschutz', pfad: '/datenschutz' },

@@ -1170,6 +1170,9 @@ const Checkout = () => {
     );
   };
 
+/** Adresse der Widerrufsfunktion. Sie steht auch in der Widerrufsbelehrung (data.ts) und in den Mails. */
+const WIDERRUF_PFAD = '/vertrag-widerrufen';
+
 const Footer = () => {
     // Erst nach dem Hydrieren auf die Uhr des Besuchers schauen. Sonst weicht das Jahr nach Silvester
     // vom ausgelieferten HTML ab, und React verwirft auf jeder Seite das fertige Markup (#418).
@@ -1224,6 +1227,15 @@ const Footer = () => {
                                 <li className="mb-2"><Link to="/fakten" className="hover:text-white">Zahlen und Fakten</Link></li>
                             </ul>
                             </div>
+                            {/* Widerrufsfunktion, § 356a BGB: von jeder Seite erreichbar und deutlich anders
+                                als die grauen Rechtslinks darüber. Ein Link in derselben Optik genügt dem
+                                Gesetz nicht, deshalb Rahmen und Weiß. Nicht umbenennen, nicht ausblenden. */}
+                            <Link
+                                to={WIDERRUF_PFAD}
+                                className="col-span-2 justify-self-start mt-8 border border-white px-6 py-4 uppercase tracking-wide text-white hover:bg-white hover:text-am-black transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+                            >
+                                Vertrag widerrufen
+                            </Link>
                         </div>
                     </div>
                 </div>
@@ -1400,13 +1412,21 @@ const LegalPage = ({ type }: { type: keyof typeof LEGAL_TEXTS }) => {
         <div className="container mx-auto max-w-3xl">
           {/* 7.6vw: "Widerrufsbelehrung" passt damit ab 320 px in eine Zeile. Ab md wie zuvor. */}
           <h1 className="font-display text-[clamp(1.5rem,7.6vw,1.875rem)] leading-[1.05] sm:text-5xl md:text-6xl font-bold mb-12 uppercase text-balance break-words">{data.title}</h1>
+          {type === 'withdrawal' && (
+            <Link
+              to={WIDERRUF_PFAD}
+              className="inline-block mb-4 bg-black text-white border border-black px-8 py-5 font-display font-bold text-xl uppercase tracking-wide hover:bg-white hover:text-black transition-colors"
+            >
+              Vertrag widerrufen
+            </Link>
+          )}
           <div className="prose prose-lg font-sans leading-relaxed">
             {data.content.split('\n').map((line, i) => {
               if (line.trim().startsWith('**')) {
                 return <h3 key={i} className="text-xl font-bold mt-8 mb-4 font-display text-black uppercase tracking-wider">{line.replace(/\*\*/g, '')}</h3>;
               }
               // Trim content to ensure empty lines are treated properly or text aligns correctly
-              return <p key={i} className="mb-4 text-gray-600 font-normal">{line.trim()}</p>;
+              return <p key={i} className="mb-4 text-gray-600 font-normal"><TextMitLinks text={line.trim()} /></p>;
             })}
           </div>
         </div>
@@ -1641,6 +1661,157 @@ const Anfrageformular = () => {
     );
 };
 
+type Widerruf = { bestellung: string, name: string, email: string };
+type WiderrufEingang = Widerruf & { datum: string, uhrzeit: string, bestaetigt: boolean };
+
+/** Derselbe Wortlaut steht in den Mails aus api/widerruf.ts. */
+const WIDERRUF_ERKLAERUNG = 'Hiermit widerrufe ich den Vertrag über die folgende Bestellung:';
+
+/**
+ * Widerrufsfunktion nach § 356a BGB. Das Gesetz erlaubt genau diese drei Angaben und gibt die
+ * Beschriftung der Schaltfläche vor. Kein Feld für den Grund ergänzen, keinen Zwischenschritt
+ * einbauen: beides gilt als Hürde.
+ */
+const Widerrufsformular = ({ onEingang }: { onEingang: (eingang: WiderrufEingang) => void }) => {
+    const [sendet, setSendet] = useState(false);
+    const [offen, setOffen] = useState<Widerruf | null>(null);
+
+    const senden = async (e: React.FormEvent<HTMLFormElement>) => {
+        e.preventDefault();
+        const f = new FormData(e.currentTarget);
+        const wert = (feld: string) => String(f.get(feld) ?? '').trim();
+        const angaben: Widerruf = { bestellung: wert('bestellung'), name: wert('name'), email: wert('email') };
+        setSendet(true);
+        setOffen(null);
+        try {
+            const antwort = await fetch('/api/widerruf', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ ...angaben, falle: wert('feld-7') || undefined }),
+            });
+            if (!antwort.ok) throw new Error(String(antwort.status));
+            const { datum, uhrzeit, bestaetigt } = await antwort.json();
+            onEingang({ ...angaben, datum, uhrzeit, bestaetigt });
+        } catch {
+            setOffen(angaben);
+            setSendet(false);
+        }
+    };
+
+    // Kräftigere Linie im Fokus, ohne dass sich etwas verschiebt.
+    const feld = `${FELD_KLASSE} focus:shadow-[inset_0_-1px_0_0_#111111]`;
+
+    return (
+        // method="post": drückt jemand auf den Knopf, bevor React bereit ist, landen Name und Mailadresse
+        // sonst in der Adresszeile.
+        <form onSubmit={senden} method="post" className="max-w-xl">
+            {/* Honigtopf wie im Anfrageformular, aber mit einem Namen, den kein Browser von selbst
+                ausfüllt: hier darf keine echte Erklärung hängen bleiben. */}
+            <div aria-hidden="true" className="absolute -left-[9999px] w-px h-px overflow-hidden">
+                <label htmlFor="feld-7">Bitte leer lassen</label>
+                <input id="feld-7" name="feld-7" type="text" tabIndex={-1} autoComplete="off" />
+            </div>
+
+            <p className="font-sans text-lg text-gray-700 mb-8">{WIDERRUF_ERKLAERUNG}</p>
+
+            <div className="space-y-8 mb-10">
+                <div>
+                    <label htmlFor="widerruf-bestellung" className={BESCHRIFTUNG_KLASSE}>Bestellnummer</label>
+                    <input id="widerruf-bestellung" name="bestellung" type="text" required maxLength={300} autoComplete="off" aria-describedby="widerruf-bestellung-hilfe" className={feld} />
+                    <p id="widerruf-bestellung-hilfe" className="font-sans text-base text-gray-600 mt-3 text-pretty">
+                        Sie beginnt mit AM und steht in Ihrer Bestellbestätigung. Ohne Nummer genügen Produkt und Bestelldatum.
+                    </p>
+                </div>
+                <div>
+                    <label htmlFor="widerruf-name" className={BESCHRIFTUNG_KLASSE}>Name</label>
+                    <input id="widerruf-name" name="name" type="text" required maxLength={120} autoComplete="name" className={feld} />
+                </div>
+                <div>
+                    <label htmlFor="widerruf-email" className={BESCHRIFTUNG_KLASSE}>E-Mail für die Eingangsbestätigung</label>
+                    <input id="widerruf-email" name="email" type="email" required maxLength={180} autoComplete="email" className={feld} />
+                </div>
+            </div>
+
+            {offen && (
+                <div role="alert" className="border border-black bg-white p-4 mb-8 font-sans text-base text-pretty">
+                    Ihr Widerruf ist nicht bei uns angekommen. Bitte{' '}
+                    {/* Die fertige Erklärung, damit eine Störung bei uns niemanden die Frist kostet. */}
+                    <a
+                        href={`mailto:architektundmeister@gmail.com?subject=${encodeURIComponent('Widerruf')}&body=${encodeURIComponent(`${WIDERRUF_ERKLAERUNG}\n${offen.bestellung}\n\nName: ${offen.name}\nE-Mail: ${offen.email}`)}`}
+                        className={TEXTLINK_KLASSE}
+                    >
+                        schicken Sie ihn als E-Mail
+                    </a>{' '}
+                    an architektundmeister@gmail.com. Der Text ist schon fertig.
+                </div>
+            )}
+
+            <motion.button
+                whileTap={sendet ? undefined : { scale: 0.97 }}
+                type="submit"
+                disabled={sendet}
+                className="w-full bg-black text-white border border-black py-5 font-display font-bold text-xl uppercase tracking-wide hover:bg-white hover:text-black transition-colors duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+                {sendet ? 'Wird gesendet …' : 'Widerruf bestätigen'}
+            </motion.button>
+
+            <p className="font-sans text-base text-gray-600 mt-6 text-pretty">
+                Fristen und Folgen stehen in der <Link to="/widerruf" className={TEXTLINK_KLASSE}>Widerrufsbelehrung</Link>,
+                der Umgang mit Ihren Angaben in der <Link to="/datenschutz" className={TEXTLINK_KLASSE}>Datenschutzerklärung</Link>.
+            </p>
+        </form>
+    );
+};
+
+const WiderrufBestaetigung = ({ eingang }: { eingang: WiderrufEingang }) => {
+    const kasten = useRef<HTMLDivElement>(null);
+
+    // Das Formular ist weg. Ohne neuen Fokus stünde die Tastatur im Nichts, und auf dem Handy läge
+    // die Bestätigung oberhalb des Bildschirms.
+    useEffect(() => {
+        kasten.current?.focus({ preventScroll: true });
+        window.scrollTo(0, 0);
+    }, []);
+
+    return (
+        <div ref={kasten} role="status" tabIndex={-1} className="focus:outline-none">
+            <p className="font-sans text-lg text-gray-700 text-pretty">
+                Ihre Widerrufserklärung ist am {eingang.datum.replace('. ', '.\u00a0')} um {eingang.uhrzeit}&nbsp;Uhr bei uns eingegangen.{' '}
+                {eingang.bestaetigt
+                    ? <>Die Eingangsbestätigung haben wir an <span className="break-words">{eingang.email}</span> geschickt.</>
+                    : 'Die Bestätigung per E-Mail ließ sich nicht verschicken, wir holen das nach. Bitte speichern Sie bis dahin diese Seite.'}
+            </p>
+            <div className="border border-black p-6 sm:p-10 mt-10">
+                <p className="font-sans text-lg text-gray-700">{WIDERRUF_ERKLAERUNG}</p>
+                <dl className="mt-6 space-y-4">
+                    {[['Bestellung', eingang.bestellung], ['Name', eingang.name], ['E-Mail für die Eingangsbestätigung', eingang.email]].map(([name, angabe]) => (
+                        <div key={name}>
+                            <dt className={BESCHRIFTUNG_KLASSE}>{name}</dt>
+                            <dd className="font-mono break-words">{angabe}</dd>
+                        </div>
+                    ))}
+                </dl>
+            </div>
+        </div>
+    );
+};
+
+const WiderrufPage = () => {
+    const [eingang, setEingang] = useState<WiderrufEingang | null>(null);
+    return (
+        <div className="pt-32 pb-24 px-6 bg-white min-h-screen">
+            <div className="container mx-auto max-w-3xl">
+                {eingang
+                    ? <SeitenKopf title="Widerruf eingegangen" />
+                    : <SeitenKopf title="Vertrag widerrufen" lead="Einen Grund müssen Sie nicht nennen. Den Eingang bestätigen wir sofort per E-Mail." />}
+                <div className="mt-12 pt-12 border-t border-gray-300">
+                    {eingang ? <WiderrufBestaetigung eingang={eingang} /> : <Widerrufsformular onEingang={setEingang} />}
+                </div>
+            </div>
+        </div>
+    );
+};
+
 const Consultation = () => (
     <div className="min-h-screen bg-am-offwhite px-6 pt-32 pb-24">
         <div className="container mx-auto">
@@ -1749,6 +1920,7 @@ export const AppContent = () => {
                     <Route path="/agb" element={<PageTransition><LegalPage type="terms" /></PageTransition>} />
                     <Route path="/datenschutz" element={<PageTransition><LegalPage type="privacy" /></PageTransition>} />
                     <Route path="/widerruf" element={<PageTransition><LegalPage type="withdrawal" /></PageTransition>} />
+                    <Route path={WIDERRUF_PFAD} element={<PageTransition><WiderrufPage /></PageTransition>} />
                     <Route path="/versand" element={<PageTransition><LegalPage type="shipping" /></PageTransition>} />
 
                     <Route path="*" element={<PageTransition><NotFound /></PageTransition>} />
