@@ -245,6 +245,7 @@ ${Object.entries(WISSEN_TEXTS)
 - [Alle Seiten](${SITE_URL}/uebersicht): Übersicht der Website
 - [AGB](${SITE_URL}/agb): Vertragsbedingungen
 - [Widerrufsbelehrung](${SITE_URL}/widerruf): Widerrufsrecht und Formular
+- [Vertrag widerrufen](${SITE_URL}/vertrag-widerrufen): Kauf online widerrufen
 - [Versand & Retouren](${SITE_URL}/versand): Lieferung und Rücksendung
 - [Datenschutz](${SITE_URL}/datenschutz): Datenverarbeitung
 - [Impressum](${SITE_URL}/impressum): Anbieterkennzeichnung
