@@ -1171,6 +1171,10 @@ const Checkout = () => {
   };
 
 const Footer = () => {
+    // Erst nach dem Hydrieren auf die Uhr des Besuchers schauen. Sonst weicht das Jahr nach Silvester
+    // vom ausgelieferten HTML ab, und React verwirft auf jeder Seite das fertige Markup (#418).
+    const [jahr, setJahr] = useState(__BAUJAHR__);
+    useEffect(() => setJahr(new Date().getFullYear()), []);
     return (
         <footer className="bg-am-black text-white pt-32 pb-12 px-6">
             <div className="container mx-auto">
@@ -1224,7 +1228,7 @@ const Footer = () => {
                     </div>
                 </div>
                 <div className="flex justify-between items-end font-mono text-xs uppercase text-gray-400">
-                    <span>© {new Date().getFullYear()} Architekt & Meister</span>
+                    <span>© {jahr} Architekt & Meister</span>
                     <span>Made in Germany</span>
                 </div>
             </div>
