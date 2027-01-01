@@ -1345,10 +1345,8 @@ const UebersichtPage = () => (
 );
 
 /**
- * Textseite. Bewusst NICHT LegalPage wiederverwendet: deren H1 steht fest auf
- * text-6xl, was bei kurzen Titeln ("AGB") passt, bei "Holzverbindungen statt
- * Schrauben" aber auf dem Handy ueberlaeuft. Hier stuft die Groesse mit der
- * Breite, und der Satzspiegel ist auf Lesbarkeit begrenzt statt auf max-w-3xl:
+ * Textseite. Bewusst NICHT LegalPage wiederverwendet: deren Satzspiegel geht
+ * bis max-w-3xl. Hier ist er auf Lesbarkeit begrenzt:
  * das Projekt hat kein @tailwindcss/typography, die prose-Klassen auf den
  * Rechtsseiten wirken also nicht und begrenzen dort auch die Zeilenlaenge nicht.
  */
@@ -1400,7 +1398,8 @@ const LegalPage = ({ type }: { type: keyof typeof LEGAL_TEXTS }) => {
     return (
       <div className="pt-32 pb-20 px-6 bg-white min-h-screen">
         <div className="container mx-auto max-w-3xl">
-          <h1 className="font-display text-6xl font-bold mb-12 uppercase">{data.title}</h1>
+          {/* 7.6vw: "Widerrufsbelehrung" passt damit ab 320 px in eine Zeile. Ab md wie zuvor. */}
+          <h1 className="font-display text-[clamp(1.5rem,7.6vw,1.875rem)] leading-[1.05] sm:text-5xl md:text-6xl font-bold mb-12 uppercase text-balance break-words">{data.title}</h1>
           <div className="prose prose-lg font-sans leading-relaxed">
             {data.content.split('\n').map((line, i) => {
               if (line.trim().startsWith('**')) {
