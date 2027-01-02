@@ -1062,8 +1062,14 @@ const Checkout = () => {
                       Abbruch fuehrt. Ein fester Betrag existiert nicht: das Bett ist Sperrgut, der
                       Preis haengt vom Ziel ab (Deutschland, EU, Schweiz). Vorkasse erst bei
                       Produktionsbeginn, AGB Paragraph 4 -- deshalb stimmt "vorher zahlen Sie nichts". */}
-                  <p className="font-mono text-sm text-gray-500 mb-6 text-pretty">
+                  <p className="font-mono text-sm text-gray-500 mb-3 text-pretty">
                       Die Versandkosten nennen wir Ihnen mit der Auftragsbestätigung. Vorher zahlen Sie nichts.
+                  </p>
+                  {/* Liefergebiet und Zahlungsmittel muessen zu Beginn der Bestellung dastehen
+                      (§ 312j Abs. 1 BGB). Wortlaut nach AGB Paragraph 4 und der Seite /versand:
+                      aendert sich dort etwas, hier mitziehen. */}
+                  <p className="font-mono text-sm text-gray-500 mb-6 text-pretty">
+                      Wir liefern nach Deutschland, in die EU und in die Schweiz. Sie zahlen per Vorkasse bei Produktionsbeginn.
                   </p>
                   {product.woodOptions && holz && (
                       <div className="mb-6">
@@ -1148,22 +1154,51 @@ const Checkout = () => {
                     />
                 </div>
 
-                {/* role="alert": die Fehlermeldung wird vorgelesen, sobald sie erscheint.
-                    Ohne sie merkt ein Screenreader-Nutzer nicht, dass die Bestellung scheiterte. */}
-                {error && (
-                  <div role="alert" className="mt-4 p-4 bg-red-50 border border-red-200 text-red-700 font-mono text-sm">
-                    {error}
-                  </div>
-                )}
+                {/* Neuer Tab: ein Wechsel im selben Fenster wuerde das ausgefuellte Formular leeren.
+                    Deshalb <a> statt Link, der eigene Link-Baustein kennt kein target. */}
+                <p className="font-mono text-sm text-gray-700 text-pretty">
+                    Es gelten unsere <a href="/agb" target="_blank" className={TEXTLINK_KLASSE}>AGB<span className="sr-only"> (neuer Tab)</span></a>.
+                    {' '}Wie Sie widerrufen können, steht in der <a href="/widerruf" target="_blank" className={TEXTLINK_KLASSE}>Widerrufsbelehrung<span className="sr-only"> (neuer Tab)</span></a>.
+                </p>
 
-                <motion.button
-                    whileTap={isSubmitting ? undefined : { scale: 0.97 }}
-                    type="submit"
-                    disabled={isSubmitting}
-                    className="w-full bg-black text-white border border-black py-5 font-display font-bold text-xl uppercase tracking-wide hover:bg-white hover:text-black transition-all duration-300 mt-12 shadow-md hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                    {isSubmitting ? 'Wird gesendet …' : 'Bestellung abschließen'}
-                </motion.button>
+                <div className="space-y-4">
+                    {/* § 312j Abs. 2 BGB: wesentliche Merkmale, Gesamtpreis und Versandkosten stehen
+                        unmittelbar vor der Bestellung, hervorgehoben und ohne etwas dazwischen. Die
+                        Uebersicht links reicht nicht: auf dem Handy liegt sie mehrere Bildschirme hoeher. */}
+                    <div className="bg-am-offwhite p-6 sm:p-8">
+                        <h3 className="font-mono uppercase tracking-widest text-sm mb-4">Ihre Bestellung</h3>
+                        <p className="font-display text-2xl font-bold">{product.name}</p>
+                        <ul className="font-mono text-sm mt-2 space-y-1">
+                            {holz && <li>Holzart: {holz.name}{holz.note ? `, ${holz.note}` : ''}</li>}
+                            {breite && <li>Größe: {breite} × 200 cm</li>}
+                            {product.orderFacts?.map((merkmal) => <li key={merkmal}>{merkmal}</li>)}
+                        </ul>
+                        <p className="flex justify-between items-baseline gap-4 border-t border-gray-300 pt-4 mt-4 font-mono font-bold">
+                            <span>Gesamtpreis</span>
+                            <span className="whitespace-nowrap tabular-nums">{formatPreis(preis)}</span>
+                        </p>
+                        <p className="font-mono text-sm text-right mt-1">zzgl. Versandkosten</p>
+                    </div>
+
+                    {/* role="alert": die Fehlermeldung wird vorgelesen, sobald sie erscheint.
+                        Ohne sie merkt ein Screenreader-Nutzer nicht, dass die Bestellung scheiterte. */}
+                    {error && (
+                      <div role="alert" className="p-4 bg-red-50 border border-red-200 text-red-700 font-mono text-sm">
+                        {error}
+                      </div>
+                    )}
+
+                    {/* Wortlaut aus § 312j Abs. 3 BGB. Nicht umformulieren und nichts ergaenzen: mit einer
+                        unklaren Beschriftung kommt nach Abs. 4 kein Vertrag zustande. */}
+                    <motion.button
+                        whileTap={isSubmitting ? undefined : { scale: 0.97 }}
+                        type="submit"
+                        disabled={isSubmitting}
+                        className="w-full bg-black text-white border border-black py-5 font-display font-bold text-lg sm:text-xl uppercase tracking-wide hover:bg-white hover:text-black transition-all duration-300 shadow-md hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                        {isSubmitting ? 'Wird gesendet …' : 'Zahlungspflichtig bestellen'}
+                    </motion.button>
+                </div>
            </form>
         </div>
       </div>

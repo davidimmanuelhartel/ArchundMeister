@@ -110,7 +110,7 @@ ${zeile('Holzart', esc(holzName))}
 ${zeile('Lieferadresse', adresse ? esc(adresse) : '')}</div>
 ${d.message ? `<div class="details"><h2 style="margin-top:0">Nachricht</h2>
 <div class="section">${escMehrzeilig(d.message)}</div></div>` : ''}
-<p style="margin-top:30px;padding-top:20px;border-top:1px solid #ddd;color:#666;font-size:12px">Eingegangen am ${new Date().toLocaleString('de-DE', { dateStyle: 'long', timeStyle: 'short' })}. Eine Antwort auf diese Mail geht an ${esc(d.email)}.</p>
+<p style="margin-top:30px;padding-top:20px;border-top:1px solid #ddd;color:#666;font-size:12px">Eingegangen am ${new Date().toLocaleString('de-DE', { timeZone: 'Europe/Berlin', dateStyle: 'long', timeStyle: 'short' })}. Eine Antwort auf diese Mail geht an ${esc(d.email)}.</p>
 </div>
 </div>
 </body>

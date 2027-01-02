@@ -18,6 +18,8 @@ export interface Product {
   price: number;
   /** Kurze Zeile unter dem Preis: was er nicht enthält. */
   priceNote?: string;
+  /** Wesentliche Merkmale, die in der Kasse direkt am Bestellknopf stehen (§ 312j Abs. 2 BGB). */
+  orderFacts?: string[];
   description: string;
   material: string;
   dimensions: string;
