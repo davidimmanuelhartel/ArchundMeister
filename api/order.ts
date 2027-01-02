@@ -16,7 +16,7 @@ interface OrderBody {
   city: string;
   country: string;
   productId: string;
-  productName: string;
+  /** Preis, den der Käufer in der Kasse gesehen hat. Muss zur PREISLISTE passen. */
   productPrice: number;
   /** Gewählte Holzart (id aus data.ts, z. B. "eiche"); fehlt bei Produkten ohne Holzauswahl. */
   woodId?: string;
@@ -34,6 +34,14 @@ const HOLZARTEN: Record<string, string> = {
 
 // Breiten wie widths in data.ts, aus demselben Grund hier wiederholt
 const BREITEN = [140, 160, 180];
+
+// Name, Grundpreis und Aufpreis je Holzart für alles, was man bestellen kann (ohne comingSoon).
+// Datenbank und Mails nehmen Name und Preis von hier. Nur in data.ts ändern und hierher übertragen:
+// weicht die Liste ab, bricht scripts/prerender.mjs den Build ab. Es liest sie als JSON, deshalb die
+// Anführungszeichen um die Schlüssel und kein Komma am Ende.
+const PREISLISTE: Record<string, { name: string; preis: number; holz: Record<string, number> }> = {
+  "bett-001": { "name": "Echtholz Bett", "preis": 1699, "holz": { "fichte": 0, "eiche": 200, "eiche-schwarz": 200 } }
+};
 
 const SEITE = 'https://architektundmeister.de';
 
@@ -123,7 +131,7 @@ Datum:
 
 (*) Unzutreffendes streichen.`;
 
-type OrderData = OrderBody & { reference: string; formattedPrice: string; woodName?: string; sizeName?: string };
+type OrderData = OrderBody & { productName: string; reference: string; formattedPrice: string; woodName?: string; sizeName?: string };
 
 /**
  * Maskiert die funf Zeichen, die in HTML etwas anderes bedeuten. Jeder Wert aus dem
@@ -231,6 +239,52 @@ ${woodRow(orderData, (label, value) => `<div class="section"><span class="label"
 </html>`;
 }
 
+/**
+ * Nur wenn die Bestätigung an den Kunden nicht rausging, die Meldung an den Betrieb aber schon.
+ * Enthält die ganze Kundenmail, damit AGB und Widerrufsbelehrung beim Nachholen nicht fehlen.
+ */
+const buildNachholEmailHtml = (orderData: OrderData) => {
+  const hinweis = `<div style="max-width:600px;margin:0 auto;padding:20px">
+<h1 style="font-size:24px">Bestätigung ging nicht raus</h1>
+<p>Die Bestellbestätigung an ${esc(orderData.email)} ließ sich nicht verschicken. Der Käufer weiß das und wartet auf eure Mail.</p>
+<p>Seht zuerst nach, ob die Adresse einen Tippfehler hat. Schickt ihm dann alles unter der Linie in einer neuen Mail. AGB und Widerrufsbelehrung gehören dazu, das schreibt das Gesetz vor.</p>
+<hr style="margin-top:30px">
+</div>`;
+  return buildCustomerEmailHtml(orderData).replace('<body>', () => `<body>${hinweis}`);
+};
+
+/**
+ * Zwei Versuche mit demselben Idempotency-Key, wie in api/widerruf.ts: Kam der erste doch an und nur
+ * die Antwort ging verloren, verschickt Resend die Mail kein zweites Mal. Das Zeitlimit hält die
+ * Antwort an den Käufer kurz. Liefe die Funktion in ihr eigenes Limit (vercel.json), sähe er einen
+ * Fehler, obwohl die Bestellung gespeichert ist, und würde noch einmal bestellen.
+ */
+async function sende(key: string, zweck: string, mail: Record<string, string>): Promise<boolean> {
+  const id = crypto.randomUUID();
+  let grund = '';
+  for (let versuch = 0; versuch < 2; versuch++) {
+    if (versuch) await new Promise((weiter) => setTimeout(weiter, 1000));
+    try {
+      const antwort = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}`, 'Idempotency-Key': id },
+        body: JSON.stringify(mail),
+        signal: AbortSignal.timeout(5000),
+      });
+      if (antwort.ok) return true;
+      grund = `Status ${antwort.status}`;
+      // 429: zu viele Anfragen, 409: der erste Versuch läuft noch. Sonst lehnt Resend die Mail ab,
+      // etwa wegen der Adresse, und täte es beim zweiten Mal wieder.
+      if (antwort.status < 500 && antwort.status !== 429 && antwort.status !== 409) break;
+    } catch (err) {
+      // Netzfehler oder Zeitlimit: zweiter Versuch.
+      grund = err instanceof Error ? err.name : 'Netzfehler';
+    }
+  }
+  console.error(`[order] ${zweck}: Mail nicht verschickt (${grund})`);
+  return false;
+}
+
 export async function OPTIONS() {
   return new Response(null, { status: 204, headers: corsHeaders });
 }
@@ -266,18 +320,35 @@ export async function POST(request: Request) {
     );
   }
 
-  const { name, email, phone, street, houseNumber, postcode, city, country, productId, productName, productPrice, woodId, widthCm } = body;
-  if (!name || !email || !street || !houseNumber || !postcode || !city || !country || !productId || !productName || productPrice == null) {
+  const { name, email, phone, street, houseNumber, postcode, city, country, productId, productPrice, woodId, widthCm } = body;
+  if (!name || !email || !street || !houseNumber || !postcode || !city || !country || !productId || productPrice == null) {
     return new Response(
       JSON.stringify({ success: false, error: 'Missing required fields' }),
       { status: 400, headers: { 'Content-Type': 'application/json', ...corsHeaders } }
     );
   }
-  const woodName = woodId ? HOLZARTEN[woodId] : undefined;
-  if (woodId && !woodName) {
+  const produkt = Object.hasOwn(PREISLISTE, productId) ? PREISLISTE[productId] : undefined;
+  if (!produkt) {
+    return new Response(
+      JSON.stringify({ success: false, error: 'Unbekanntes Produkt' }),
+      { status: 400, headers: { 'Content-Type': 'application/json', ...corsHeaders } }
+    );
+  }
+  // Hat das Produkt Holzarten, gehört eine davon zur Bestellung: ohne sie steht der Preis nicht fest.
+  const mitHolzwahl = Object.keys(produkt.holz).length > 0;
+  if (mitHolzwahl ? !woodId || !Object.hasOwn(produkt.holz, woodId) : woodId) {
     return new Response(
       JSON.stringify({ success: false, error: 'Unbekannte Holzart' }),
       { status: 400, headers: { 'Content-Type': 'application/json', ...corsHeaders } }
+    );
+  }
+  const woodName = woodId ? HOLZARTEN[woodId] : undefined;
+  const preis = produkt.preis + (woodId ? produkt.holz[woodId] : 0);
+  // 409, damit die Kasse den Grund nennen kann: Die Seite war offen, als sich der Preis änderte.
+  if (productPrice !== preis) {
+    return new Response(
+      JSON.stringify({ success: false, error: 'Preis nicht mehr aktuell' }),
+      { status: 409, headers: { 'Content-Type': 'application/json', ...corsHeaders } }
     );
   }
   if (widthCm != null && !BREITEN.includes(Number(widthCm))) {
@@ -288,7 +359,7 @@ export async function POST(request: Request) {
   }
   const sizeName = widthCm != null ? `${Number(widthCm)} × 200 cm` : undefined;
   // Holzart und Größe landen im Produktnamen der Datenbank, so braucht die Tabelle keine neue Spalte
-  const storedProductName = [productName, woodName, sizeName].filter(Boolean).join(' – ');
+  const storedProductName = [produkt.name, woodName, sizeName].filter(Boolean).join(' – ');
 
   const ref = `AM-${new Date().getFullYear()}-${Math.random().toString(36).slice(2, 7).toUpperCase()}`;
   const sql = neon(dbUrl);
@@ -296,7 +367,7 @@ export async function POST(request: Request) {
   // Als Funktion, weil der Aufruf unten im Notfall ein zweites Mal gebraucht wird.
   const insertOrder = () => sql`
       INSERT INTO orders (reference, customer_name, customer_email, customer_phone, street, house_number, postcode, city, country, product_id, product_name, product_price, status)
-      VALUES (${ref}, ${name}, ${email}, ${phone ?? null}, ${street}, ${houseNumber}, ${postcode}, ${city}, ${country}, ${productId}, ${storedProductName}, ${productPrice}, 'pending')
+      VALUES (${ref}, ${name}, ${email}, ${phone ?? null}, ${street}, ${houseNumber}, ${postcode}, ${city}, ${country}, ${productId}, ${storedProductName}, ${preis}, 'pending')
       RETURNING id
     `;
 
@@ -323,44 +394,45 @@ export async function POST(request: Request) {
     );
   }
 
-  const formattedPrice = new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' }).format(productPrice);
-  const orderData: OrderData = { ...body, reference: ref, formattedPrice, woodName, sizeName };
+  const formattedPrice = new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' }).format(preis);
+  const orderData: OrderData = { ...body, productName: produkt.name, reference: ref, formattedPrice, woodName, sizeName };
 
+  // Die Bestellung ist gespeichert. Ab hier kommt immer eine Zusage zurück, auch wenn eine Mail
+  // scheitert: Ein Fehler würde zu einer zweiten Bestellung führen. Die Bestätigungsseite sagt dem
+  // Käufer anhand von "gemeldet" und "bestaetigt", was ankam und ob er sich melden soll.
+  let gemeldet = false;
+  let bestaetigt = false;
   if (resendKey) {
-    try {
-      const customerEmailRes = await fetch('https://api.resend.com/emails', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${resendKey}` },
-        body: JSON.stringify({
-          from: fromHeader,
-          reply_to: replyToEmail,
-          to: email,
-          subject: `Bestätigung Ihrer Bestellung - ${ref}`,
-          html: buildCustomerEmailHtml(orderData),
-        }),
+    const absender = { from: fromHeader, reply_to: replyToEmail };
+    [gemeldet, bestaetigt] = await Promise.all([
+      sende(resendKey, `${ref} an den Betrieb`, {
+        ...absender,
+        to: businessEmail,
+        subject: `Neue Bestellung: ${ref}`,
+        html: buildBusinessEmailHtml(orderData),
+      }),
+      sende(resendKey, `${ref} an den Käufer`, {
+        ...absender,
+        to: email,
+        subject: `Bestätigung Ihrer Bestellung - ${ref}`,
+        html: buildCustomerEmailHtml(orderData),
+      }),
+    ]);
+    if (gemeldet && !bestaetigt) {
+      // Geht auch das nicht raus, holt niemand etwas nach. Dann bittet die Seite den Käufer, sich zu melden.
+      gemeldet = await sende(resendKey, `${ref} zum Nachholen`, {
+        ...absender,
+        to: businessEmail,
+        subject: `Bitte von Hand bestätigen: Bestellung ${ref}`,
+        html: buildNachholEmailHtml(orderData),
       });
-    } catch {
-      // ignore
     }
-    try {
-      const businessEmailRes = await fetch('https://api.resend.com/emails', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${resendKey}` },
-        body: JSON.stringify({
-          from: fromHeader,
-          reply_to: replyToEmail,
-          to: businessEmail,
-          subject: `Neue Bestellung: ${ref}`,
-          html: buildBusinessEmailHtml(orderData),
-        }),
-      });
-    } catch {
-      // ignore
-    }
+  } else {
+    console.error(`[order] ${ref}: RESEND_API_KEY fehlt, keine Mail verschickt`);
   }
 
   return new Response(
-    JSON.stringify({ success: true, reference: ref, orderId }),
+    JSON.stringify({ success: true, reference: ref, orderId, gemeldet, bestaetigt }),
     { status: 200, headers: { 'Content-Type': 'application/json', ...corsHeaders } }
   );
 }

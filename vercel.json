@@ -5,6 +5,9 @@
   "installCommand": "npm install",
   "framework": "vite",
   "trailingSlash": false,
+  "functions": {
+    "api/order.ts": { "maxDuration": 30 }
+  },
   "redirects": [
     { "source": "/beratung", "destination": "/kontakt", "permanent": true }
   ]
