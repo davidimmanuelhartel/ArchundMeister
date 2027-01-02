@@ -9,6 +9,7 @@
  * Also emits sitemap.xml and llms.txt from the same data source, so they can
  * never drift out of sync with the actual routes and prices.
  */
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -146,6 +147,25 @@ for (const route of routes) {
   }
 }
 
+// --- Pruefung: EU-Mitteilung zur Gewaehrleistung unveraendert ---
+// Die Vorlage darf nicht veraendert werden (Anhang I der Durchfuehrungsverordnung (EU) 2025/1960).
+// Pruefsummen der amtlichen Dateien der EU-Kommission: SVG fuer die Website, PDF fuer die Bestellmail.
+// Veroeffentlicht die Kommission eine neue Fassung, beide Dateien und beide Werte ersetzen.
+{
+  const pruefsumme = (daten) => createHash('sha256').update(daten).digest('hex');
+  const pdf = fs.readFileSync(path.resolve('api/order.ts'), 'utf-8').match(/const EU_MITTEILUNG_PDF =\s*'([^']+)'/)?.[1] ?? '';
+  const fehler = [];
+  if (pruefsumme(fs.readFileSync(path.join(DIST, 'images/eu-mitteilung-gewaehrleistung.svg'))) !== '2b9ed4bb7c0033a7377d0b8d4768eee8e051a360cff3ff941ff40614cc7506cd') fehler.push('public/images/eu-mitteilung-gewaehrleistung.svg');
+  if (pruefsumme(Buffer.from(pdf, 'base64')) !== '1aa13d2557aff2d107fce73c3c0f5ba6ebeb0cbc86e4fe2f7311a6a1d3be1182') fehler.push('EU_MITTEILUNG_PDF in api/order.ts');
+  for (const route of ['/gewaehrleistung']) {
+    if (!htmlVon.get(route).includes('eu-mitteilung-gewaehrleistung.svg')) fehler.push(`${route} zeigt die Mitteilung nicht`);
+  }
+  if (fehler.length) {
+    console.error(`\n[prerender] EU-Mitteilung weicht von der amtlichen Fassung ab: ${fehler.join(', ')}.`);
+    process.exit(1);
+  }
+}
+
 // --- entitymap.json (EntityMap v0.2, https://www.entitymap.org/spec/v0.2) ---
 // Entwurfsstandard, von Google nicht verwendet. Jede Textstelle muss woertlich auf ihrer
 // Quellseite stehen, sonst bricht der Build ab. So kann die Datei nicht veralten.
@@ -261,6 +281,7 @@ ${Object.entries(WISSEN_TEXTS)
 - [AGB](${SITE_URL}/agb): Vertragsbedingungen
 - [Widerrufsbelehrung](${SITE_URL}/widerruf): Widerrufsrecht und Formular
 - [Vertrag widerrufen](${SITE_URL}/vertrag-widerrufen): Kauf online widerrufen
+- [Gesetzliche Gewährleistung](${SITE_URL}/gewaehrleistung): Mitteilung der EU im Wortlaut
 - [Versand & Retouren](${SITE_URL}/versand): Lieferung und Rücksendung
 - [Datenschutz](${SITE_URL}/datenschutz): Datenverarbeitung
 - [Impressum](${SITE_URL}/impressum): Anbieterkennzeichnung

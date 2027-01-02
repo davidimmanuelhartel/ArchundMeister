@@ -495,6 +495,7 @@ export const UEBERSICHT: { titel: string; links: { name: string; pfad: string }[
       { name: 'Versand und Retouren', pfad: '/versand' },
       { name: 'Vertrag widerrufen', pfad: '/vertrag-widerrufen' },
       { name: 'Widerrufsbelehrung', pfad: '/widerruf' },
+      { name: 'Gesetzliche Gewährleistung', pfad: '/gewaehrleistung' },
       { name: 'AGB', pfad: '/agb' },
       { name: 'Datenschutz', pfad: '/datenschutz' },
       { name: 'Impressum', pfad: '/impressum' },
