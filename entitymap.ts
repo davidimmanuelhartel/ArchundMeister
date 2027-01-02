@@ -34,7 +34,7 @@ export function buildEntityMap(generated: string) {
         relations: [zu('PRODUCES', 'echtholz-bett', 'Echtholz Bett'), zu('RELATES_TO', 'dresden', 'Dresden')],
         hasChunks: [
           chunk('c-unternehmen-1', '/fakten', 'Architekt & Meister ist eine Möbelmanufaktur in Dresden. Ein Architekt entwirft die Möbel, ein Schreinermeister baut sie.'),
-          chunk('c-unternehmen-2', '/wissen/massivholz-aus-dresden', 'Wir bauen nichts auf Vorrat und beginnen erst nach Ihrer Bestellung. Die Fertigung dauert in der Regel vier bis sechs Wochen ab Zahlungseingang.'),
+          chunk('c-unternehmen-2', '/wissen/massivholz-aus-dresden', 'Wir bauen nichts auf Vorrat und beginnen erst nach Ihrer Bestellung. Die Fertigung dauert in der Regel vier bis sechs Wochen ab Eingang der Anzahlung.'),
         ],
       },
       {

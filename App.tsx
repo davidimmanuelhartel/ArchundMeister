@@ -2,7 +2,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { Menu, X, ArrowRight, ArrowUpRight, CheckCircle } from 'lucide-react';
-import { PRODUCTS, LEGAL_TEXTS, WISSEN_TEXTS, FAQ, FAKTEN, FAKTEN_STAND, UEBERSICHT, BETT_HOLZARTEN } from './data';
+import { PRODUCTS, LEGAL_TEXTS, WISSEN_TEXTS, FAQ, FAKTEN, FAKTEN_STAND, UEBERSICHT, BETT_HOLZARTEN, ANZAHLUNG } from './data';
 import { useSeo } from './useSeo';
 import { Picture, imageInfo } from './Picture';
 import { Product, OrderForm, WoodOption } from './types';
@@ -971,6 +971,7 @@ const Checkout = () => {
     // Breite aus der Produktseite (?breite=…), ebenfalls im Formular änderbar
     const [breite, setBreite] = useState<number | null>(() => (product ? breiteVon(product, queryParams.get('breite')) : null));
     const preis = product ? product.price + (holz?.surcharge ?? 0) : 0;
+    const anzahlung = Math.round(preis * ANZAHLUNG * 100) / 100;
 
     const [formData, setFormData] = useState<OrderForm>({
       name: '', email: '', phone: '', street: '', houseNumber: '', postcode: '', city: '', country: 'Deutschland'
@@ -1060,8 +1061,8 @@ const Checkout = () => {
                   </div>
                   {/* Die Frage "wie viel kommt noch dazu?" wird genau dort beantwortet, wo sie zum
                       Abbruch fuehrt. Ein fester Betrag existiert nicht: das Bett ist Sperrgut, der
-                      Preis haengt vom Ziel ab (Deutschland, EU, Schweiz). Vorkasse erst bei
-                      Produktionsbeginn, AGB Paragraph 4 -- deshalb stimmt "vorher zahlen Sie nichts". */}
+                      Preis haengt vom Ziel ab (Deutschland, EU, Schweiz). Die Anzahlung kommt erst nach
+                      der Auftragsbestaetigung, AGB Paragraph 4, deshalb stimmt "vorher zahlen Sie nichts". */}
                   <p className="font-mono text-sm text-gray-500 mb-3 text-pretty">
                       Die Versandkosten nennen wir Ihnen mit der Auftragsbestätigung. Vorher zahlen Sie nichts.
                   </p>
@@ -1069,7 +1070,7 @@ const Checkout = () => {
                       (§ 312j Abs. 1 BGB). Wortlaut nach AGB Paragraph 4 und der Seite /versand:
                       aendert sich dort etwas, hier mitziehen. */}
                   <p className="font-mono text-sm text-gray-500 mb-6 text-pretty">
-                      Wir liefern nach Deutschland, in die EU und in die Schweiz. Sie zahlen per Vorkasse bei Produktionsbeginn.
+                      Wir liefern nach Deutschland, in die EU und in die Schweiz. Nach der Auftragsbestätigung überweisen Sie {ANZAHLUNG * 100} % des Preises als Anzahlung, den Rest und die Versandkosten bei der Lieferung.
                   </p>
                   {product.woodOptions && holz && (
                       <div className="mb-6">
@@ -1178,6 +1179,17 @@ const Checkout = () => {
                             <span className="whitespace-nowrap tabular-nums">{formatPreis(preis)}</span>
                         </p>
                         <p className="font-mono text-sm text-right mt-1">zzgl. Versandkosten</p>
+                        {/* Wann wie viel faellig ist, steht offen am Knopf und nicht nur in den AGB. */}
+                        <ul className="font-mono text-sm border-t border-gray-300 pt-4 mt-4 space-y-1">
+                            <li className="flex justify-between items-baseline gap-4">
+                                <span>Anzahlung ({ANZAHLUNG * 100} %)</span>
+                                <span className="whitespace-nowrap tabular-nums">{formatPreis(anzahlung)}</span>
+                            </li>
+                            <li className="flex justify-between items-baseline gap-4">
+                                <span>Rest bei der Lieferung</span>
+                                <span className="whitespace-nowrap tabular-nums">{formatPreis(preis - anzahlung)}</span>
+                            </li>
+                        </ul>
                     </div>
 
                     {/* role="alert": die Fehlermeldung wird vorgelesen, sobald sie erscheint.
