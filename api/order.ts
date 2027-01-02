@@ -65,10 +65,12 @@ Vertragspartner: Einzelunternehmen Lukas Westphalen.
 Die Produktdarstellungen sind unverbindlich. Mit Absenden der Bestellung geben Sie ein verbindliches Angebot ab.
 
 **§4 Preise & Zahlungsbedingungen**
-Gemäß § 19 UStG wird keine Umsatzsteuer berechnet und ausgewiesen (Kleinunternehmerregelung). Vorkasse bei Produktionsbeginn.
+Gemäß § 19 UStG wird keine Umsatzsteuer berechnet und ausgewiesen (Kleinunternehmerregelung).
+
+Nach Erhalt der Auftragsbestätigung zahlen Sie 30 % des Kaufpreises an. Den Rest des Kaufpreises und die Versandkosten zahlen Sie bei der Lieferung. Beides zahlen Sie per Überweisung. Stornieren Sie vor Beginn der Fertigung (§6), erstatten wir Ihnen die Anzahlung vollständig.
 
 **§5 Lieferbedingungen**
-Fertigungszeit ca. 4–6 Wochen nach Zahlungseingang.
+Fertigungszeit ca. 4–6 Wochen nach Eingang der Anzahlung.
 
 **§6 Widerrufsrecht**
 Für die in unserem Onlineshop als Standardprodukt angebotenen Artikel (aktuell: das Modell „Echtholz Bett") steht Ihnen als Verbraucher ein gesetzliches Widerrufsrecht zu. Die Einzelheiten ergeben sich aus unserer Widerrufsbelehrung.
@@ -131,6 +133,11 @@ Datum:
 
 (*) Unzutreffendes streichen.`;
 
+// Anteil der Anzahlung wie ANZAHLUNG in data.ts, auch das prueft der Build
+const ANZAHLUNG = 0.3;
+
+const euro = (betrag: number): string => new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' }).format(betrag);
+
 type OrderData = OrderBody & { productName: string; reference: string; formattedPrice: string; woodName?: string; sizeName?: string };
 
 /**
@@ -183,6 +190,7 @@ const woodRow = (orderData: OrderData, html: (label: string, value: string) => s
   (orderData.woodName ? html('Holzart', orderData.woodName) : '') + (orderData.sizeName ? html('Größe', orderData.sizeName) : '');
 
 function buildCustomerEmailHtml(orderData: OrderData) {
+  const anzahlung = Math.round(orderData.productPrice * ANZAHLUNG * 100) / 100;
   return `<!DOCTYPE html>
 <html>
 <head><meta charset="utf-8">
@@ -197,6 +205,7 @@ function buildCustomerEmailHtml(orderData: OrderData) {
 <div class="details"><p class="reference">Referenznummer: ${orderData.reference}</p><p><strong>Produkt:</strong> ${esc(orderData.productName)}</p>${woodRow(orderData, (label, value) => `<p><strong>${label}:</strong> ${esc(value)}</p>`)}<p><strong>Preis:</strong> ${orderData.formattedPrice}, zzgl. Versandkosten</p></div>
 <div class="details"><p style="margin-top:0"><strong>Lieferadresse</strong></p><p>${adressBlock(orderData)}</p></div>
 <p>Wir prüfen Ihre Bestellung und nennen Ihnen die Versandkosten mit der Auftragsbestätigung. Vorher zahlen Sie nichts.</p>
+<p>Danach überweisen Sie ${ANZAHLUNG * 100} % des Preises als Anzahlung, das sind ${euro(anzahlung)}. Den Rest von ${euro(orderData.productPrice - anzahlung)} und die Versandkosten zahlen Sie bei der Lieferung.</p>
 <p>Bei Fragen stehen wir Ihnen gerne zur Verfügung.</p>
 <p>Mit freundlichen Grüßen,<br>Architekt & Meister</p>
 </div>

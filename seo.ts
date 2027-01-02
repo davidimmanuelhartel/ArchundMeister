@@ -261,7 +261,7 @@ export function getSeo(pathname: string): SeoData {
         title: `${product.name} – ${product.tagline} | Architekt & Meister`,
         // Fertigungszeit, nicht Lieferzeit: versendet wird erst danach.
         // Ohne product.material: der erste Absatz nennt die Hölzer schon, zusammen waren es 194 Zeichen.
-        description: `${product.description.split('\n')[0]} Fertigung in der Regel 4–6 Wochen ab Zahlungseingang.`,
+        description: `${product.description.split('\n')[0]} Fertigung in der Regel 4–6 Wochen ab Eingang der Anzahlung.`,
         canonical,
         image: firstLocalImage ? `${SITE_URL}${firstLocalImage}` : DEFAULT_IMAGE,
         noindex: product.comingSoon,

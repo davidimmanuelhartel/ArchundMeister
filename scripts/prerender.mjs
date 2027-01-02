@@ -18,7 +18,7 @@ const DIST = path.resolve('dist');
 const SSR_ENTRY = path.resolve('dist-ssr/entry-server.js');
 
 const template = fs.readFileSync(path.join(DIST, 'index.html'), 'utf-8');
-const { render, getSeo, INDEXABLE_ROUTES, NOINDEX_ROUTES, SITE_URL, PRODUCTS, FAQ, WISSEN_TEXTS, UEBERSICHT, LEGAL_TEXTS, buildEntityMap } = await import(
+const { render, getSeo, INDEXABLE_ROUTES, NOINDEX_ROUTES, SITE_URL, PRODUCTS, FAQ, WISSEN_TEXTS, UEBERSICHT, LEGAL_TEXTS, ANZAHLUNG, buildEntityMap } = await import(
   pathToFileURL(SSR_ENTRY).href
 );
 
@@ -140,8 +140,9 @@ for (const route of routes) {
   const ohneCr = (text) => text.replace(/\r/g, '');
   const mail = ohneCr(fs.readFileSync(path.resolve('api/order.ts'), 'utf-8'));
   const fehlt = ['terms', 'withdrawal'].filter((k) => !mail.includes('`' + ohneCr(LEGAL_TEXTS[k].content) + '`'));
+  if (!mail.includes(`const ANZAHLUNG = ${ANZAHLUNG};`)) fehlt.push('ANZAHLUNG');
   if (fehlt.length) {
-    console.error(`\n[prerender] api/order.ts weicht von LEGAL_TEXTS in data.ts ab: ${fehlt.join(', ')}. Text aus data.ts uebernehmen.`);
+    console.error(`\n[prerender] api/order.ts weicht von data.ts ab: ${fehlt.join(', ')}. Wert aus data.ts uebernehmen.`);
     process.exit(1);
   }
 }
@@ -246,7 +247,8 @@ Eckdaten:
 - Team: Niclas Schlötke (Architekt, Entwurf) und Lukas Westphalen (Schreinermeister, Fertigung)
 - Kleinunternehmer nach § 19 UStG, wir weisen keine Umsatzsteuer aus
 - Kontakt: architektundmeister@gmail.com, +49 151 22807682
-- Fertigungszeit: ca. 4–6 Wochen nach Zahlungseingang
+- Fertigungszeit: ca. 4–6 Wochen nach Eingang der Anzahlung
+- Zahlung: 30 % Anzahlung nach der Auftragsbestätigung, der Rest und die Versandkosten bei der Lieferung
 - Lieferung: Deutschland, EU und Schweiz
 - Material: deutsche Fichte, Eiche oder Eiche schwarz gebeizt, FSC-zertifiziert. Fichte geschliffen und unbehandelt, Eiche geölt, Eiche schwarz gebeizt und geölt
 - Bauweise: klassische Holzverbindungen statt Metall
