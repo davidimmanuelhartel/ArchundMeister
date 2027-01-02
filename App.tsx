@@ -1155,6 +1155,22 @@ const Checkout = () => {
                     />
                 </div>
 
+                {/* Im Formular und nicht neben der Uebersicht: dort stuende sie am Computer tiefer als der
+                    Bestellknopf. Sie muss ganz zu sehen sein, bevor jemand bestellt, also kein Aufklappen
+                    und kein Link allein. Am Handy ueber die volle Breite, damit die Schrift groesser wird;
+                    erst ab 360 px, darunter ist die Spalte breiter als der Bildschirm. */}
+                <section aria-label="Gesetzliche Gewährleistung">
+                    <a href={GEWAEHRLEISTUNG_PFAD} target="_blank" className="group block focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-black">
+                        <span className="block min-[360px]:-mx-6 sm:mx-0"><EuMitteilung /></span>
+                        <span className="inline-block py-2 mt-2 font-mono text-sm text-gray-700 underline underline-offset-4 decoration-gray-400 group-hover:decoration-am-black group-hover:text-am-black transition-colors">
+                            Größer ansehen und als Text lesen<span className="sr-only"> (neuer Tab)</span>
+                        </span>
+                    </a>
+                    <a href={EU_GARANTIEN} target="_blank" rel="noopener noreferrer" className={`inline-block py-2 font-mono text-sm text-gray-700 break-words ${TEXTLINK_KLASSE}`}>
+                        europa.eu/youreurope/garantien<span className="sr-only"> (neuer Tab)</span>
+                    </a>
+                </section>
+
                 {/* Neuer Tab: ein Wechsel im selben Fenster wuerde das ausgefuellte Formular leeren.
                     Deshalb <a> statt Link, der eigene Link-Baustein kennt kein target. */}
                 <p className="font-mono text-sm text-gray-700 text-pretty">
@@ -1217,6 +1233,27 @@ const Checkout = () => {
     );
   };
 
+/** Seite mit der EU-Mitteilung in voller Breite und ihrem Wortlaut als Text. */
+const GEWAEHRLEISTUNG_PFAD = '/gewaehrleistung';
+/** Ziel des QR-Codes in der Mitteilung. Am Handy laesst er sich nicht scannen, deshalb auch als Link. */
+const EU_GARANTIEN = 'https://europa.eu/youreurope/garantien';
+
+/**
+ * Harmonisierte Mitteilung zum gesetzlichen Gewaehrleistungsrecht (Art. 246a § 1 Abs. 1 Nr. 11 EGBGB,
+ * Anhang I der Durchfuehrungsverordnung (EU) 2025/1960). Amtliche Datei der EU-Kommission, deutsch und
+ * farbig, wie es online vorgeschrieben ist. Nicht umfaerben, zuschneiden, verzerren oder ergaenzen:
+ * ist die Datei veraendert, bricht scripts/prerender.mjs den Build ab.
+ */
+const EuMitteilung = () => (
+    <img
+        src="/images/eu-mitteilung-gewaehrleistung.svg"
+        width={595}
+        height={842}
+        alt="Mitteilung der EU zur gesetzlichen Gewährleistung: mindestens zwei Jahre für Waren, die in der Europäischen Union verkauft werden."
+        className="block w-full h-auto"
+    />
+);
+
 /** Adresse der Widerrufsfunktion. Sie steht auch in der Widerrufsbelehrung (data.ts) und in den Mails. */
 const WIDERRUF_PFAD = '/vertrag-widerrufen';
 
@@ -1258,6 +1295,7 @@ const Footer = () => {
                                 <li className="mb-2"><Link to="/datenschutz" className="hover:text-white">Datenschutz</Link></li>
                                 <li className="mb-2"><Link to="/agb" className="hover:text-white">AGB</Link></li>
                                 <li className="mb-2"><Link to="/widerruf" className="hover:text-white">Widerruf</Link></li>
+                                <li className="mb-2"><Link to={GEWAEHRLEISTUNG_PFAD} className="hover:text-white">Gewährleistung</Link></li>
                                 <li className="mb-2"><Link to="/versand" className="hover:text-white">Versand</Link></li>
                             </ul>
                             <div>
@@ -1451,6 +1489,49 @@ const WissenPage = ({ slug }: { slug: keyof typeof WISSEN_TEXTS }) => {
       </div>
     );
 }
+
+/**
+ * Die EU-Mitteilung gross, darunter Wort fuer Wort als Text: im Bild ist die Schrift auf dem Handy
+ * klein, und ein Screenreader liest sie dort nicht. Der Wortlaut ist amtlich, nichts umformulieren.
+ */
+const GewaehrleistungPage = () => {
+    const absatz = 'mb-4 text-gray-600';
+    const liste = 'mb-4 pl-6 space-y-1 text-gray-600';
+    return (
+        <div className="pt-32 pb-24 px-6 bg-white min-h-screen">
+            <div className="container mx-auto max-w-3xl">
+                {/* Nicht sichtbar: dieselben Worte stehen direkt darunter gross im blauen Balken. */}
+                <h1 className="sr-only">Gesetzliche Gewährleistung</h1>
+                <div className="-mx-6 sm:mx-0"><EuMitteilung /></div>
+                <section aria-labelledby="wortlaut" className="mt-12 pt-12 border-t border-gray-300 max-w-[58ch] text-lg leading-relaxed">
+                    <h2 id="wortlaut" className="font-display text-xl font-bold uppercase tracking-wider text-black mb-6">Die Mitteilung als Text</h2>
+                    <p className={absatz}><strong className="text-black">Mindestens zwei Jahre gesetzliche Gewährleistung der Vertragsmäßigkeit</strong> für Waren, die in der Europäischen Union verkauft werden.</p>
+                    <p className={absatz}>Verbraucherinnen und Verbraucher können ihre Rechte im Rahmen des gesetzlichen Gewährleistungsrechts geltend machen, z.&nbsp;B. wenn die Waren</p>
+                    <ul className={`${liste} list-disc`}>
+                        <li>nicht der Beschreibung entsprechen,</li>
+                        <li>nicht bestimmungsgemäß funktionieren.</li>
+                    </ul>
+                    <p className={absatz}><strong className="text-black">Verkäufer haften</strong> für jede Vertragswidrigkeit, die zum Zeitpunkt der Lieferung der Waren bestand und innerhalb des Zeitraums der gesetzlichen Gewährleistung erkennbar wird. Verkäufer müssen in solchen Fällen Folgendes anbieten:</p>
+                    <ul className={`${liste} list-disc`}>
+                        <li><strong className="text-black">kostenlose Nachbesserung</strong> oder <strong className="text-black">kostenlose Ersatzlieferung,</strong></li>
+                        <li>in bestimmten Fällen eine <strong className="text-black">Preisminderung</strong> oder eine <strong className="text-black">vollständige Erstattung des Kaufpreises</strong>.</li>
+                    </ul>
+                    <p className={absatz}>In einigen Ländern gilt ein längerer Zeitraum für die gesetzliche Gewährleistung. Für gebrauchte Waren kann ein kürzerer Zeitraum gelten, jedoch nicht weniger als ein Jahr.</p>
+                    <p className={absatz}>Für weitere Informationen zu Ihren Rechten in einem bestimmten Land scannen Sie den nachstehenden QR-Code oder fragen Sie den Verkäufer.</p>
+                    <p className={absatz}>
+                        <a href={EU_GARANTIEN} target="_blank" rel="noopener noreferrer" className={`inline-block py-1 break-words ${TEXTLINK_KLASSE}`}>europa.eu/youreurope/garantien<span className="sr-only"> (neuer Tab)</span></a>
+                    </p>
+                    <h3 className="font-display text-xl font-bold text-black mt-8 mb-4 text-balance">Was ist zu tun, wenn Sie vertragswidrige Waren erhalten?</h3>
+                    <ol className={`${liste} list-decimal`}>
+                        <li>Melden Sie dem Verkäufer das Problem so bald wie möglich.</li>
+                        <li>Legen Sie einen Kaufnachweis vor, z.&nbsp;B. die Quittung, Rechnung oder einen Kontoauszug.</li>
+                    </ol>
+                    <p className={absatz}>Verkäufer und Hersteller können auch gewerbliche Garantien gewähren, die unabhängig von der gesetzlichen Gewährleistung gelten. Diese GARAN-Kennzeichnung zeigt beispielsweise, dass der Hersteller eine <strong className="text-black">gewerbliche Haltbarkeitsgarantie</strong> ohne zusätzliche Kosten gewährt, die die gesamte Ware abdeckt.</p>
+                </section>
+            </div>
+        </div>
+    );
+};
 
 const LegalPage = ({ type }: { type: keyof typeof LEGAL_TEXTS }) => {
     const data = LEGAL_TEXTS[type];
@@ -1968,6 +2049,7 @@ export const AppContent = () => {
                     <Route path="/datenschutz" element={<PageTransition><LegalPage type="privacy" /></PageTransition>} />
                     <Route path="/widerruf" element={<PageTransition><LegalPage type="withdrawal" /></PageTransition>} />
                     <Route path={WIDERRUF_PFAD} element={<PageTransition><WiderrufPage /></PageTransition>} />
+                    <Route path={GEWAEHRLEISTUNG_PFAD} element={<PageTransition><GewaehrleistungPage /></PageTransition>} />
                     <Route path="/versand" element={<PageTransition><LegalPage type="shipping" /></PageTransition>} />
 
                     <Route path="*" element={<PageTransition><NotFound /></PageTransition>} />

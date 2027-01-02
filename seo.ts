@@ -211,6 +211,11 @@ const STATIC_SEO: Record<string, Omit<SeoData, 'canonical' | 'image'> & { image?
     description:
       'Kauf bei Architekt & Meister online widerrufen: Bestellnummer, Name und E-Mail angeben. Die Eingangsbestätigung kommt sofort per E-Mail.',
   },
+  '/gewaehrleistung': {
+    title: 'Gesetzliche Gewährleistung | Architekt & Meister',
+    description:
+      'Für Waren, die in der EU verkauft werden, gilt eine gesetzliche Gewährleistung von mindestens zwei Jahren. Hier lesen Sie die amtliche Mitteilung dazu.',
+  },
   '/versand': {
     title: 'Versand & Retouren | Architekt & Meister',
     description:
@@ -240,6 +245,7 @@ export const INDEXABLE_ROUTES: string[] = [
   '/agb',
   '/widerruf',
   '/vertrag-widerrufen',
+  '/gewaehrleistung',
   '/versand',
   ...Object.keys(WISSEN_TEXTS).map((slug) => `/wissen/${slug}`),
   ...PRODUCTS.filter((p) => !p.comingSoon).map((p) => `/product/${p.id}`),
