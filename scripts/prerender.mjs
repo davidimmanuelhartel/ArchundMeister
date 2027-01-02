@@ -11,6 +11,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { isDeepStrictEqual } from 'node:util';
 import { pathToFileURL } from 'node:url';
 
 const DIST = path.resolve('dist');
@@ -142,6 +143,29 @@ for (const route of routes) {
   if (!mail.includes(`const ANZAHLUNG = ${ANZAHLUNG};`)) fehlt.push('ANZAHLUNG');
   if (fehlt.length) {
     console.error(`\n[prerender] api/order.ts weicht von data.ts ab: ${fehlt.join(', ')}. Wert aus data.ts uebernehmen.`);
+    process.exit(1);
+  }
+}
+
+// --- Pruefung: Preise in der Bestellfunktion ---
+// Aus demselben Grund steht auch die Preisliste dort ein zweites Mal. Sie muss alles enthalten, was
+// man bestellen kann, mit demselben Namen, Grundpreis und Aufpreis wie in data.ts.
+{
+  const quelle = fs.readFileSync(path.resolve('api/order.ts'), 'utf-8');
+  const soll = Object.fromEntries(
+    PRODUCTS.filter((p) => !p.comingSoon).map((p) => [
+      p.id,
+      { name: p.name, preis: p.price, holz: Object.fromEntries((p.woodOptions ?? []).map((w) => [w.id, w.surcharge])) },
+    ])
+  );
+  let ist;
+  try {
+    ist = JSON.parse(quelle.match(/const PREISLISTE[^\n]*= (\{[\s\S]*?\n\});/)[1].replace(/\r/g, ''));
+  } catch {
+    ist = null;
+  }
+  if (!isDeepStrictEqual(ist, soll)) {
+    console.error(`\n[prerender] PREISLISTE in api/order.ts weicht von data.ts ab.\n  data.ts:      ${JSON.stringify(soll)}\n  api/order.ts: ${ist ? JSON.stringify(ist) : 'nicht lesbar'}`);
     process.exit(1);
   }
 }

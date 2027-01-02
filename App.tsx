@@ -949,6 +949,9 @@ const ProductDetail = () => {
 // Fehlertext für jede gescheiterte Bestellung: sagt, was passiert ist und was hilft
 const BESTELLFEHLER = 'Wir konnten Ihre Bestellung nicht senden. Bitte versuchen Sie es noch einmal oder schreiben Sie an architektundmeister@gmail.com.';
 
+// Die Seite war schon offen, als sich der Preis änderte. Noch einmal absenden hilft dann nicht.
+const PREISFEHLER = 'Der Preis hat sich geändert, seit Sie diese Seite geöffnet haben. Es wurde nichts bestellt. Bitte laden Sie die Seite neu und prüfen Sie den Preis.';
+
 /**
  * Name und E-Mail teilen sich dasselbe Markup. Die Liste traegt Beschriftung und
  * autoComplete mit, damit der Platzhalter nicht mehr aus dem Schluesselnamen entsteht
@@ -1004,7 +1007,6 @@ const Checkout = () => {
             city: formData.city,
             country: formData.country,
             productId: product.id,
-            productName: product.name,
             productPrice: preis,
             woodId: holz?.id,
             widthCm: breite ?? undefined,
@@ -1012,6 +1014,11 @@ const Checkout = () => {
         });
         const data = await res.json();
 
+        if (res.status === 409) {
+          setError(PREISFEHLER);
+          setIsSubmitting(false);
+          return;
+        }
         if (!res.ok) {
           throw new Error(data.error || `HTTP ${res.status}`);
         }
@@ -1022,6 +1029,8 @@ const Checkout = () => {
             product,
             formData,
             orderId: data.orderId,
+            gemeldet: data.gemeldet,
+            bestaetigt: data.bestaetigt,
             holzName: holz?.name,
             breite,
             preis,
@@ -1295,10 +1304,42 @@ const Footer = () => {
     );
 };
 
+/**
+ * Was der Käufer über die E-Mails wissen muss. Gespeichert ist die Bestellung in jedem Fall.
+ * gemeldet: wir wissen von ihr. bestaetigt: seine Bestätigung ist raus. Beides kommt aus api/order.ts.
+ */
+const MailHinweis = ({ referenz, email, gemeldet, bestaetigt }: { referenz: string, email: string, gemeldet: boolean, bestaetigt: boolean }) => {
+    const adresse = <span className="break-words">{email}</span>;
+    if (gemeldet && bestaetigt) {
+        return <p className="font-mono text-sm text-gray-400 mb-8">Wir haben Ihnen eine Bestätigung an {adresse} geschickt.</p>;
+    }
+    // <wbr>: auf schmalen Handys bricht die Adresse nach dem @ um statt mitten im Wort
+    const unsereMail = (
+        <a href={`mailto:architektundmeister@gmail.com?subject=${encodeURIComponent(`Bestellung ${referenz}`)}`} className="underline underline-offset-4 hover:text-gray-300">
+            architektundmeister@<wbr />gmail.com
+        </a>
+    );
+    return (
+        <div role="alert" className="font-mono border-t border-white/20 pt-6 mt-6 mb-8 space-y-4 text-pretty">
+            {gemeldet ? (
+                <>
+                    <p>Die Bestätigung an {adresse} ließ sich nicht verschicken. Wir holen das nach. Bitte notieren Sie sich bis dahin die Referenznummer.</p>
+                    <p>Ist die Adresse falsch, schreiben Sie uns bitte an {unsereMail}.</p>
+                </>
+            ) : (
+                <>
+                    <p>Beim Versand unserer <span className="whitespace-nowrap">E-Mails</span> gab es einen Fehler. Damit wir Ihre Bestellung sofort sehen, schreiben Sie uns bitte kurz an {unsereMail} und nennen Sie die Referenznummer. Oder rufen Sie an: <a href="tel:+4915122807682" className="whitespace-nowrap underline underline-offset-4 hover:text-gray-300">+49 151 22807682</a>.</p>
+                    <p>Bitte bestellen Sie nicht noch einmal.{bestaetigt && <> Ihre Bestätigung haben wir an {adresse} geschickt.</>}</p>
+                </>
+            )}
+        </div>
+    );
+};
+
 const Confirmation = () => {
     const location = useLocation();
     const navigate = useNavigate();
-    const state = location.state as { ref: string, product: Product, formData: OrderForm, holzName?: string, breite?: number | null, preis?: number } | null;
+    const state = location.state as { ref: string, product: Product, formData: OrderForm, holzName?: string, breite?: number | null, preis?: number, gemeldet?: boolean, bestaetigt?: boolean } | null;
   
     useEffect(() => {
         if (!state) {
@@ -1311,7 +1352,9 @@ const Confirmation = () => {
     }
   
     return (
-      <div className="h-screen bg-am-black text-white flex items-center justify-center px-6">
+      // min-h und py: Mit dem Hinweis zu den E-Mails wird der Kasten höher als ein Handy. Er darf weder
+      // unter die Kopfzeile noch über die Fußzeile rutschen.
+      <div className="min-h-screen bg-am-black text-white flex items-center justify-center px-6 py-24">
         <motion.div 
             initial={{ scale: 0.9, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
@@ -1319,13 +1362,13 @@ const Confirmation = () => {
         >
           <div className="absolute top-0 left-0 w-full h-1 bg-white animate-[loading_2s_ease-in-out]" />
           <h1 className="font-display text-6xl font-bold mb-6">DANKE.</h1>
-          <p className="font-mono text-gray-400 mb-4">Wir haben Ihre Bestellung erhalten.</p>
+          <p className="font-mono text-gray-400 mb-4">{state.gemeldet === false ? 'Ihre Bestellung ist gespeichert.' : 'Wir haben Ihre Bestellung erhalten.'}</p>
           <p className="font-mono text-gray-400 mb-2">Referenznummer: <span className="text-white font-bold">{state.ref}</span></p>
           <p className="font-mono text-gray-400 mb-2">
             {state.product.name}{state.holzName ? `, ${state.holzName}` : ''}{state.breite ? `, ${state.breite} × 200 cm` : ''}
             {state.preis != null ? ` · ${formatPreis(state.preis)}` : ''}
           </p>
-          <p className="font-mono text-sm text-gray-400 mb-8">Wir haben Ihnen eine Bestätigung an {state.formData.email} geschickt.</p>
+          <MailHinweis referenz={state.ref} email={state.formData.email} gemeldet={state.gemeldet !== false} bestaetigt={state.bestaetigt !== false} />
           <Link to="/" className="text-xl font-display underline decoration-1 underline-offset-4 hover:text-gray-300">Zurück zur Startseite</Link>
         </motion.div>
       </div>
