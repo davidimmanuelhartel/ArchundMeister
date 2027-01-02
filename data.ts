@@ -1,6 +1,12 @@
 
 import { Product, FaqItem, WoodOption } from './types';
 
+/**
+ * Anteil des Kaufpreises, den der Kunde nach der Auftragsbestätigung anzahlt (User 1.1.2027), der Rest
+ * ist bei der Lieferung fällig. Steht auch in AGB Paragraph 4, in der FAQ und in api/order.ts.
+ */
+export const ANZAHLUNG = 0.3;
+
 /** Aufpreis für Eiche und Eiche schwarz gegenüber Fichte (Bett). */
 export const EICHE_AUFPREIS = 200;
 
@@ -86,7 +92,12 @@ export const FAQ: FaqItem[] = [
   {
     question: 'Wie lange dauert die Fertigung?',
     answer:
-      'Wir beginnen mit dem Bau erst nach Ihrer Bestellung. Die Fertigung dauert in der Regel 4 bis 6 Wochen ab Zahlungseingang, danach verschicken wir Ihr Bett.',
+      'Wir beginnen mit dem Bau erst nach Ihrer Bestellung. Die Fertigung dauert in der Regel 4 bis 6 Wochen ab Eingang der Anzahlung, danach verschicken wir Ihr Bett.',
+  },
+  {
+    question: 'Muss ich alles vorher bezahlen?',
+    answer:
+      'Nein. Nach der Auftragsbestätigung zahlen Sie 30 % an, den Rest und die Versandkosten bei der Lieferung. Stornieren Sie vor Beginn der Fertigung, bekommen Sie die Anzahlung zurück.',
   },
   {
     question: 'Aus welchem Holz ist das Bett?',
@@ -165,10 +176,12 @@ Vertragspartner: Einzelunternehmen Lukas Westphalen.
 Die Produktdarstellungen sind unverbindlich. Mit Absenden der Bestellung geben Sie ein verbindliches Angebot ab.
 
 **§4 Preise & Zahlungsbedingungen**
-Gemäß § 19 UStG wird keine Umsatzsteuer berechnet und ausgewiesen (Kleinunternehmerregelung). Vorkasse bei Produktionsbeginn.
+Gemäß § 19 UStG wird keine Umsatzsteuer berechnet und ausgewiesen (Kleinunternehmerregelung).
+
+Nach Erhalt der Auftragsbestätigung zahlen Sie 30 % des Kaufpreises an. Den Rest des Kaufpreises und die Versandkosten zahlen Sie bei der Lieferung. Beides zahlen Sie per Überweisung. Stornieren Sie vor Beginn der Fertigung (§6), erstatten wir Ihnen die Anzahlung vollständig.
 
 **§5 Lieferbedingungen**
-Fertigungszeit ca. 4–6 Wochen nach Zahlungseingang.
+Fertigungszeit ca. 4–6 Wochen nach Eingang der Anzahlung.
 
 **§6 Widerrufsrecht**
 Für die in unserem Onlineshop als Standardprodukt angebotenen Artikel (aktuell: das Modell „Echtholz Bett") steht Ihnen als Verbraucher ein gesetzliches Widerrufsrecht zu. Die Einzelheiten ergeben sich aus unserer Widerrufsbelehrung.
@@ -383,7 +396,7 @@ Niclas entwirft sie als Architekt. Lukas baut sie als Schreinermeister. Daher de
 Das Atelier liegt in der Buchenstraße 20 in 01097 Dresden, in der Neustadt. Sie können vorbeikommen und das Holz anfassen, bevor Sie sich entscheiden. Wenn Ihnen das zu weit ist, beraten wir Sie digital.
 
 **Wie ein Möbel entsteht**
-Wir bauen nichts auf Vorrat und beginnen erst nach Ihrer Bestellung. Die Fertigung dauert in der Regel vier bis sechs Wochen ab Zahlungseingang. Danach geht Ihr Möbel in den Versand. Die Teile fügen wir mit [Holzverbindungen ohne Schrauben](/wissen/holzverbindungen). Bis die Fertigung beginnt, können Sie kostenfrei stornieren.
+Wir bauen nichts auf Vorrat und beginnen erst nach Ihrer Bestellung. Die Fertigung dauert in der Regel vier bis sechs Wochen ab Eingang der Anzahlung. Danach geht Ihr Möbel in den Versand. Die Teile fügen wir mit [Holzverbindungen ohne Schrauben](/wissen/holzverbindungen). Bis die Fertigung beginnt, können Sie kostenfrei stornieren.
 
 **Wohin wir liefern**
 Nach Deutschland, in die Europäische Union und in die Schweiz, siehe [Versand und Retouren](/versand). Andere Maße und Sonderanfertigungen [besprechen wir vorher mit Ihnen](/kontakt?anliegen=sondermass).`,
@@ -399,7 +412,7 @@ Nach Deutschland, in die Europäische Union und in die Schweiz, siehe [Versand u
  * FAKTEN_STAND von Hand setzen, wenn jemand die Angaben geprueft hat. Bewusst nicht das
  * Datum des Builds: das wuerde eine Pruefung behaupten, die es nicht gab.
  */
-export const FAKTEN_STAND = '2026-12-28';
+export const FAKTEN_STAND = '2027-01-02';
 
 const BETT = PRODUCTS[0];
 
@@ -432,7 +445,8 @@ export const FAKTEN = {
     {
       titel: 'Bestellung',
       zeilen: [
-        ['Fertigung', 'Auf Bestellung, in der Regel 4 bis 6 Wochen ab Zahlungseingang, danach Versand'],
+        ['Fertigung', 'Auf Bestellung, in der Regel 4 bis 6 Wochen ab Eingang der Anzahlung, danach Versand'],
+        ['Zahlung', '30 % Anzahlung nach der Auftragsbestätigung, der Rest und die Versandkosten bei der Lieferung'],
         ['Lieferung', 'Deutschland, EU und Schweiz. [Versand und Retouren](/versand)'],
         ['Stornierung', 'Kostenfrei bis zum Beginn der Fertigung'],
         ['Widerruf', '14 Tage für Standardprodukte, die Kosten der Rücksendung tragen Sie. [Widerrufsbelehrung](/widerruf)'],
