@@ -259,7 +259,7 @@ const buildNachholEmailHtml = (orderData: OrderData) => {
  * Antwort an den Käufer kurz. Liefe die Funktion in ihr eigenes Limit (vercel.json), sähe er einen
  * Fehler, obwohl die Bestellung gespeichert ist, und würde noch einmal bestellen.
  */
-async function sende(key: string, zweck: string, mail: Record<string, string>): Promise<boolean> {
+async function sende(key: string, zweck: string, mail: Record<string, unknown>): Promise<boolean> {
   const id = crypto.randomUUID();
   let grund = '';
   for (let versuch = 0; versuch < 2; versuch++) {
