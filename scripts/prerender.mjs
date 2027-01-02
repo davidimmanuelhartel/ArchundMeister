@@ -17,7 +17,7 @@ const DIST = path.resolve('dist');
 const SSR_ENTRY = path.resolve('dist-ssr/entry-server.js');
 
 const template = fs.readFileSync(path.join(DIST, 'index.html'), 'utf-8');
-const { render, getSeo, INDEXABLE_ROUTES, NOINDEX_ROUTES, SITE_URL, PRODUCTS, FAQ, WISSEN_TEXTS, UEBERSICHT, buildEntityMap } = await import(
+const { render, getSeo, INDEXABLE_ROUTES, NOINDEX_ROUTES, SITE_URL, PRODUCTS, FAQ, WISSEN_TEXTS, UEBERSICHT, LEGAL_TEXTS, buildEntityMap } = await import(
   pathToFileURL(SSR_ENTRY).href
 );
 
@@ -128,6 +128,19 @@ for (const route of routes) {
   }
   if (fehler.length) {
     console.error(`\n[prerender] Interne Verlinkung fehlerhaft:\n  ${fehler.join('\n  ')}`);
+    process.exit(1);
+  }
+}
+
+// --- Pruefung: Rechtstexte in der Bestellmail ---
+// api/order.ts verschickt AGB und Widerrufsbelehrung mit der Bestellung. Die Funktion importiert
+// keine Frontend-Dateien, deshalb stehen die Texte dort ein zweites Mal. Sie muessen gleich sein.
+{
+  const ohneCr = (text) => text.replace(/\r/g, '');
+  const mail = ohneCr(fs.readFileSync(path.resolve('api/order.ts'), 'utf-8'));
+  const fehlt = ['terms', 'withdrawal'].filter((k) => !mail.includes('`' + ohneCr(LEGAL_TEXTS[k].content) + '`'));
+  if (fehlt.length) {
+    console.error(`\n[prerender] api/order.ts weicht von LEGAL_TEXTS in data.ts ab: ${fehlt.join(', ')}. Text aus data.ts uebernehmen.`);
     process.exit(1);
   }
 }

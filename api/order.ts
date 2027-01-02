@@ -35,6 +35,94 @@ const HOLZARTEN: Record<string, string> = {
 // Breiten wie widths in data.ts, aus demselben Grund hier wiederholt
 const BREITEN = [140, 160, 180];
 
+const SEITE = 'https://architektundmeister.de';
+
+// Mails und Datenbank rechnen auf dem Server in UTC, gemeint ist die Uhrzeit in Dresden
+const ZONE = { timeZone: 'Europe/Berlin' } as const;
+
+// AGB und Widerrufsbelehrung gehoeren auf einem dauerhaften Datentraeger zum Kunden (§ 312f Abs. 2
+// BGB), deshalb stehen sie ganz in der Bestellmail. Woertlich wie LEGAL_TEXTS in data.ts und aus
+// demselben Grund hier wiederholt. Nur dort aendern und hierher kopieren: weichen die Texte
+// voneinander ab, bricht scripts/prerender.mjs den Build ab.
+const AGB = `
+**Allgemeine Geschäftsbedingungen**
+
+**§1 Geltungsbereich**
+Diese AGB gelten für alle Bestellungen über den Onlineshop von Architekt & Meister.
+
+**§2 Vertragspartner**
+Vertragspartner: Einzelunternehmen Lukas Westphalen.
+
+**§3 Vertragsschluss**
+Die Produktdarstellungen sind unverbindlich. Mit Absenden der Bestellung geben Sie ein verbindliches Angebot ab.
+
+**§4 Preise & Zahlungsbedingungen**
+Gemäß § 19 UStG wird keine Umsatzsteuer berechnet und ausgewiesen (Kleinunternehmerregelung). Vorkasse bei Produktionsbeginn.
+
+**§5 Lieferbedingungen**
+Fertigungszeit ca. 4–6 Wochen nach Zahlungseingang.
+
+**§6 Widerrufsrecht**
+Für die in unserem Onlineshop als Standardprodukt angebotenen Artikel (aktuell: das Modell „Echtholz Bett") steht Ihnen als Verbraucher ein gesetzliches Widerrufsrecht zu. Die Einzelheiten ergeben sich aus unserer Widerrufsbelehrung.
+
+Für Sonderanfertigungen, die wir auf Ihre ausdrücklichen individuellen Vorgaben hin fertigen (z. B. abweichende Maße, Holzart oder sonstige individuelle Anpassungen außerhalb des Standardangebots), besteht gemäß § 312g Abs. 2 Nr. 1 BGB kein gesetzliches Widerrufsrecht, da diese Waren eindeutig auf Ihre persönlichen Bedürfnisse zugeschnitten sind. Hierauf weisen wir Sie vor Abschluss eines solchen Vertrags gesondert und ausdrücklich hin.
+
+Unabhängig vom Widerrufsrecht räumen wir Ihnen bei allen Bestellungen zusätzlich die Möglichkeit ein, bis zum Beginn der Fertigung jederzeit kostenfrei zu stornieren. Kontaktieren Sie uns hierfür unter architektundmeister@gmail.com.`;
+
+const WIDERRUFSBELEHRUNG = `
+**Geltungsbereich**
+Diese Widerrufsbelehrung gilt für den Kauf unserer als Standardprodukt angebotenen Artikel (aktuell: das Modell „Echtholz Bett"). Für Sonderanfertigungen, die auf Ihre ausdrücklichen individuellen Vorgaben hin gefertigt werden, besteht gemäß § 312g Abs. 2 Nr. 1 BGB kein Widerrufsrecht; hierauf weisen wir Sie in diesem Fall vor Vertragsschluss gesondert hin.
+
+**Widerrufsrecht**
+Sie haben das Recht, binnen vierzehn Tagen ohne Angabe von Gründen diesen Vertrag zu widerrufen.
+
+Die Widerrufsfrist beträgt vierzehn Tage ab dem Tag, an dem Sie oder ein von Ihnen benannter Dritter, der nicht der Beförderer ist, die Waren in Besitz genommen haben bzw. hat.
+
+Um Ihr Widerrufsrecht auszuüben, müssen Sie uns
+
+Architekt & Meister
+Lukas Westphalen
+Buchenstraße 20, 01097 Dresden, Deutschland
+E-Mail: architektundmeister@gmail.com
+Telefon: +49 151 22807682
+
+mittels einer eindeutigen Erklärung (z. B. ein mit der Post versandter Brief oder eine E-Mail) über Ihren Entschluss, diesen Vertrag zu widerrufen, informieren. Sie können dafür das untenstehende Muster-Widerrufsformular verwenden, das jedoch nicht vorgeschrieben ist.
+
+Sie können Ihr Widerrufsrecht auch online unter [architektundmeister.de/vertrag-widerrufen](/vertrag-widerrufen) ausüben. Wenn Sie diese Online-Funktion nutzen, übermitteln wir Ihnen auf einem dauerhaften Datenträger (z. B. durch eine E-Mail) unverzüglich eine Eingangsbestätigung mit Informationen zum Inhalt der Widerrufserklärung sowie dem Datum und der Uhrzeit ihres Eingangs.
+
+Zur Wahrung der Widerrufsfrist reicht es aus, dass Sie die Mitteilung über die Ausübung des Widerrufsrechts vor Ablauf der Widerrufsfrist absenden.
+
+**Folgen des Widerrufs**
+Wenn Sie diesen Vertrag widerrufen, haben wir Ihnen alle Zahlungen, die wir von Ihnen erhalten haben, einschließlich der Lieferkosten (mit Ausnahme der zusätzlichen Kosten, die sich daraus ergeben, dass Sie eine andere Art der Lieferung als die von uns angebotene, günstigste Standardlieferung gewählt haben), unverzüglich und spätestens binnen vierzehn Tagen ab dem Tag zurückzuzahlen, an dem die Mitteilung über Ihren Widerruf dieses Vertrags bei uns eingegangen ist. Für diese Rückzahlung verwenden wir dasselbe Zahlungsmittel, das Sie bei der ursprünglichen Transaktion eingesetzt haben, es sei denn, mit Ihnen wurde ausdrücklich etwas anderes vereinbart; in keinem Fall werden Ihnen wegen dieser Rückzahlung Entgelte berechnet. Wir können die Rückzahlung verweigern, bis wir die Waren wieder zurückerhalten haben oder bis Sie den Nachweis erbracht haben, dass Sie die Waren zurückgesandt haben, je nachdem, welches der frühere Zeitpunkt ist.
+
+Sie haben die Waren unverzüglich und in jedem Fall spätestens binnen vierzehn Tagen ab dem Tag, an dem Sie uns über den Widerruf dieses Vertrags unterrichten, an uns zurückzusenden oder zu übergeben. Die Frist ist gewahrt, wenn Sie die Waren vor Ablauf der Frist von vierzehn Tagen absenden.
+
+Sie tragen die unmittelbaren Kosten der Rücksendung der Waren. Da es sich um ein sperriges Möbelstück handelt, können diese Kosten erheblich sein; bitte nehmen Sie vor einer Rücksendung Kontakt mit uns auf, damit wir die Rücksendung gemeinsam mit Ihnen organisieren können.
+
+Sie müssen für einen etwaigen Wertverlust der Waren nur aufkommen, wenn dieser Wertverlust auf einen zur Prüfung der Beschaffenheit, Eigenschaften und Funktionsweise der Waren nicht notwendigen Umgang mit ihnen zurückzuführen ist.
+
+**Freiwillige Stornomöglichkeit**
+Unabhängig vom Widerrufsrecht räumen wir Ihnen zusätzlich die Möglichkeit ein, Ihre Bestellung bis zum Beginn der Fertigung jederzeit kostenfrei zu stornieren. Kontaktieren Sie uns hierfür unter architektundmeister@gmail.com.
+
+**Muster-Widerrufsformular**
+(Wenn Sie den Vertrag widerrufen wollen, füllen Sie bitte dieses Formular aus und senden Sie es zurück.)
+
+An Architekt & Meister, Lukas Westphalen, Buchenstraße 20, 01097 Dresden, E-Mail: architektundmeister@gmail.com:
+
+Hiermit widerrufe(n) ich/wir (*) den von mir/uns (*) abgeschlossenen Vertrag über den Kauf der folgenden Waren (*):
+
+Bestellt am (*)/erhalten am (*):
+
+Name des/der Verbraucher(s):
+
+Anschrift des/der Verbraucher(s):
+
+Unterschrift des/der Verbraucher(s) (nur bei Mitteilung auf Papier):
+
+Datum:
+
+(*) Unzutreffendes streichen.`;
+
 type OrderData = OrderBody & { reference: string; formattedPrice: string; woodName?: string; sizeName?: string };
 
 /**
@@ -64,6 +152,20 @@ const istFehlendeSpalte = (err: unknown): boolean => {
   return /column\s+"?city"?[\s\S]*does not exist/i.test(message);
 };
 
+/** Rechtstext als HTML: Leerzeile trennt Absaetze, **fett** und [Name](/pfad) wie auf der Website. */
+const rechtstext = (text: string): string =>
+  text
+    .trim()
+    .split(/\n{2,}/)
+    .map((absatz) =>
+      esc(absatz)
+        .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+        .replace(/\[([^\]]+)\]\((\/[^)]+)\)/g, `<a href="${SEITE}$2" style="color:#111">$1</a>`)
+        .replace(/\n/g, '<br>')
+    )
+    .map((absatz) => `<p>${absatz}</p>`)
+    .join('\n');
+
 /** Lieferadresse als drei Zeilen, in beiden Mails gleich aufgebaut. */
 const adressBlock = (orderData: OrderData): string =>
   `${esc(orderData.street)} ${esc(orderData.houseNumber)}<br>${esc(orderData.postcode)} ${esc(orderData.city)}<br>${esc(orderData.country)}`;
@@ -76,7 +178,7 @@ function buildCustomerEmailHtml(orderData: OrderData) {
   return `<!DOCTYPE html>
 <html>
 <head><meta charset="utf-8">
-<style>body{font-family:'Inter',sans-serif;line-height:1.6;color:#111}.container{max-width:600px;margin:0 auto;padding:20px}.header{background:#111;color:#fff;padding:30px;text-align:center}.content{background:#f9f9f9;padding:30px}.reference{font-size:24px;font-weight:bold;margin:20px 0}.details{background:#fff;padding:20px;margin:20px 0;border-left:3px solid #111}.footer{text-align:center;padding:20px;color:#666;font-size:12px}</style>
+<style>body{font-family:'Inter',sans-serif;line-height:1.6;color:#111}.container{max-width:600px;margin:0 auto;padding:20px}.header{background:#111;color:#fff;padding:30px;text-align:center}.content{background:#f9f9f9;padding:30px}.reference{font-size:24px;font-weight:bold;margin:20px 0}.details{background:#fff;padding:20px;margin:20px 0;border-left:3px solid #111}.legal{padding:30px;font-size:14px}.legal h2{font-size:18px;margin:0 0 12px}.legal p+h2{margin-top:36px}.footer{text-align:center;padding:20px;color:#666;font-size:12px}</style>
 </head>
 <body>
 <div class="container">
@@ -84,12 +186,16 @@ function buildCustomerEmailHtml(orderData: OrderData) {
 <div class="content">
 <p>Sehr geehrte/r ${esc(orderData.name)},</p>
 <p>vielen Dank für Ihre Bestellung bei Architekt & Meister.</p>
-<div class="details"><p class="reference">Referenznummer: ${orderData.reference}</p><p><strong>Produkt:</strong> ${esc(orderData.productName)}</p>${woodRow(orderData, (label, value) => `<p><strong>${label}:</strong> ${esc(value)}</p>`)}<p><strong>Preis:</strong> ${orderData.formattedPrice}</p></div>
+<div class="details"><p class="reference">Referenznummer: ${orderData.reference}</p><p><strong>Produkt:</strong> ${esc(orderData.productName)}</p>${woodRow(orderData, (label, value) => `<p><strong>${label}:</strong> ${esc(value)}</p>`)}<p><strong>Preis:</strong> ${orderData.formattedPrice}, zzgl. Versandkosten</p></div>
 <div class="details"><p style="margin-top:0"><strong>Lieferadresse</strong></p><p>${adressBlock(orderData)}</p></div>
-<p>Wir werden Ihre Anfrage schnellstmöglich bearbeiten und uns in Kürze bei Ihnen melden.</p>
+<p>Wir prüfen Ihre Bestellung und nennen Ihnen die Versandkosten mit der Auftragsbestätigung. Vorher zahlen Sie nichts.</p>
 <p>Bei Fragen stehen wir Ihnen gerne zur Verfügung.</p>
 <p>Mit freundlichen Grüßen,<br>Architekt & Meister</p>
 </div>
+<div class="legal"><h2>Widerrufsbelehrung</h2>
+${rechtstext(WIDERRUFSBELEHRUNG)}
+<h2>Allgemeine Geschäftsbedingungen</h2>
+${rechtstext(AGB.replace('**Allgemeine Geschäftsbedingungen**', ''))}</div>
 <div class="footer"><p>Architekt & Meister<br>Buchenstraße 20, 01097 Dresden<br>architektundmeister@gmail.com | +49 151 22807682</p></div>
 </div>
 </body>
@@ -118,7 +224,7 @@ ${woodRow(orderData, (label, value) => `<div class="section"><span class="label"
 <div class="section"><span class="label">E-Mail:</span> <a href="mailto:${esc(orderData.email)}">${esc(orderData.email)}</a></div>${phoneBlock}</div>
 <div class="details"><h2 style="margin-top:0">Lieferadresse</h2>
 <div class="section">${adressBlock(orderData)}</div></div>
-<p style="margin-top:30px;padding-top:20px;border-top:1px solid #ddd;color:#666;font-size:12px">Bestellt am: ${new Date().toLocaleString('de-DE', { dateStyle: 'long', timeStyle: 'short' })}</p>
+<p style="margin-top:30px;padding-top:20px;border-top:1px solid #ddd;color:#666;font-size:12px">Bestellt am: ${new Date().toLocaleString('de-DE', { ...ZONE, dateStyle: 'long', timeStyle: 'short' })}</p>
 </div>
 </div>
 </body>

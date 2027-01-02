@@ -19,6 +19,7 @@ export const PRODUCTS: Product[] = [
     name: 'Echtholz Bett',
     price: 1699.00,
     priceNote: 'Preis ohne Matratze.',
+    orderFacts: ['Massivholz, 22,5\u00a0cm hoch', 'Ohne Kopfteil und Matratze'],
     tagline: 'Schlafende Architektur.',
     // Der erste Absatz steht auch in der Meta-Beschreibung und im Produkt-Schema (seo.ts)
     description: 'Ein Massivholzbett aus deutscher Fichte oder Eiche, von Hand gebaut in Dresden.\n\nDrei Paar Doppelwangen tragen es, gefügt mit Holzverbindungen ohne Metall.',
